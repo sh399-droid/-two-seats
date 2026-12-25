@@ -628,14 +628,20 @@ function testRelay(x){ // resolves true only when the relay really gives us a wa
 }
 function fix(){
   const f=(ph,v,type='text')=>{ const e=el('input',{placeholder:ph,value:v||'',type,autocomplete:'off',autocapitalize:'off',spellcheck:false}); e.setAttribute('aria-label',ph); e.style.marginBottom='8px'; return e; };
-  const a=f('Server, like name.com:3478',relay?.s), u=f('Username',relay?.u), p=f('Password',relay?.p), out=el('p',{className:'small'});
+  const FREE=['free.expressturn.com:3478','relay1.expressturn.com:3478'];
+  const a=f('Server',relay?.s||FREE[0]), u=f('Username',relay?.u), p=f('Password',relay?.p), out=el('p',{className:'small'});
   const go=el('button',{textContent:'Save and test',onclick:async()=>{
-    const x=relayOk({s:a.value,u:u.value,p:p.value}); if (!x) return out.textContent='Fill in all three boxes exactly as the relay site shows them.';
-    go.disabled=true; out.textContent='Testing, up to 10 seconds'; const good=await testRelay(x); go.disabled=false;
-    if (!good) return out.textContent="The relay didn't answer. Check for a missing letter, or try again.";
+    let x=relayOk({s:a.value,u:u.value,p:p.value}); if (!x) return out.textContent='Fill in the username and password exactly as the relay site shows them.';
+    go.disabled=true; out.textContent='Testing, up to 20 seconds'; let good=await testRelay(x); if (!good && FREE.includes(x.s)) { const y={...x,s:FREE.find(z=>z!==x.s)}; if (await testRelay(y)) { x=y; a.value=y.s; good=true; } } go.disabled=false;
+    if (!good) return out.textContent="The relay didn't answer. Check the server, username and password against the relay site.";
     relay=x; saveRoom(); blocked=false; out.textContent='It works. Now tap Invite and send them the new link.'; if (!live) sit();
   }});
-  popup('Fix connection',[el('p',{textContent:`1. Both phones must show the same room ID. Yours is ${roomCode()}.`}),el('p',{textContent:'2. Both keep this page open on screen at the same time.'}),el('p',{textContent:relay?'3. You have a relay saved. You can test or change it here.':'3. Still blocked? Add a free relay. It carries the call when mobile networks block it.'}),a,u,p,go,out,el('button',{textContent:'Type a different room ID',onclick:()=>location.reload()})]);
+  const signup=el('a',{className:'btn',href:'https://www.expressturn.com/',target:'_blank',rel:'noopener',textContent:'Open the free relay site'}); signup.style.cssText='width:100%;margin-bottom:14px';
+  const later=el('button',{textContent:'Type a different room ID',onclick:()=>location.reload()});
+  const same=el('p',{textContent:`Both phones must show the same room ID. Yours is ${roomCode()}. Keep this page open on both.`});
+  const why=el('p',{textContent:(blocked?'You found each other, but your networks refuse a direct call. ':'If your networks refuse a direct call, ')+'A free relay carries it instead. Only one of you needs to do this, once.'});
+  const how=el('p',{textContent:'Sign up there, then copy the username and password from its dashboard into these boxes.'});
+  popup('Fix connection',blocked?[why,signup,how,u,p,a,go,out,later]:[same,why,signup,how,u,p,a,go,out,later]);
 }
 $('fix').onclick = $('fix2').onclick = fix;
 
