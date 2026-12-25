@@ -71,7 +71,8 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
     <p id="lobbyMsg" role="alert" hidden></p>
     <button type="button" id="install" hidden>Install as an app</button>
     <p class="small" id="iosTip" hidden>To install on iPhone, open this page in Safari, tap Share, then Add to Home Screen.</p>
-    <p class="small">The call goes between your two devices. Only share the room link with each other.</p>
+    <p class="small">Your call is encrypted. It goes straight between your phones, or through a relay if your networks block that. Keep your room ID to yourselves.</p>
+    <p class="small" id="ver"></p>
   </form>
 </main>
 
@@ -236,7 +237,9 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 
 <script>
 {
-const PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+/* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
+   It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
+const KIT = 'vdoninja-sdk.min.js', VERSION = 2;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -250,22 +253,9 @@ const short = r => r && r.length>12 ? r.slice(0,8) : r; // older, longer links l
 const roomOf = t => short(linkOf(t)[1]);
 // What someone types: a link, or an ID in any case, with or without spaces and dashes
 const typedRoom = t => { t=String(t).trim(); return /[#/]/.test(t) ? roomOf(t) : (t.toLowerCase().replace(/[\s-]/g,'').match(/^[a-z0-9]{6,12}$/)||[])[0]; };
-/* A relay carries the call when two networks can't reach each other directly.
-   It is saved on the phone and travels only inside your invite link, never in this file. */
-const packRelay = x => btoa(unescape(encodeURIComponent(JSON.stringify([x.s,x.u,x.p])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-function relayFrom(x){
-  try { const [a,u,p] = JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,'+').replace(/_/g,'/'))))); return relayOk({s:a,u,p}); } catch { return null; }
-}
-function relayOk({s,u,p}){
-  s = String(s||'').trim().replace(/^turns?:(\/\/)?/i,'').replace(/^https?:\/\//,'').replace(/[/?].*$/,'').replace(/\s/g,'');
-  if (!/^[a-z0-9.-]+\.[a-z]{2,}(:\d{2,5})?$/i.test(s) || !u || !p) return null;
-  return {s: /:\d+$/.test(s)?s:s+':3478', u:String(u).trim().slice(0,200), p:String(p).trim().slice(0,200)};
-}
-let relay = relayFrom(linkOf(location.hash)[2]||'') || relayFrom(store.get('ts-relay')||'');
 let room = roomOf(location.hash) || roomOf(store.get('ts-room')||'');
-const saveRoom = () => { store.set('ts-room',room); if (relay) store.set('ts-relay',packRelay(relay)); history.replaceState(null,'',location.pathname+'#'+room+(relay?'.'+packRelay(relay):'')); };
+const saveRoom = () => { store.set('ts-room',room); history.replaceState(null,'',location.pathname+'#'+room); };
 const roomCode = () => room.toUpperCase();
-const iceServers = () => [{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},...(relay?[{urls:['udp','tcp'].map(t=>`turn:${relay.s}?transport=${t}`),username:relay.u,credential:relay.p}]:[])];
 // On Android, YouTube's Share button can send a video straight here
 const shared = new URLSearchParams(location.search);
 let pending = ['url','text','title'].flatMap(k=>(shared.get(k)||'').split(/\s+/)).filter(x=>/^https?:/.test(x)).map(videoId).find(Boolean);
@@ -278,7 +268,7 @@ addEventListener('appinstalled', () => show('install',false));
 $('install').onclick = async () => { await installEvent?.prompt(); show('install',false); };
 if (IOS && !installed) show('iosTip',true);
 function playPending(){ if (!pending) return; const vid = pending; pending = ''; change({mode:'yt',vid,playing:true,t:0,base:0}); }
-$('name').value = store.get('ts-name') || '';
+$('name').value = store.get('ts-name') || ''; $('ver').textContent = 'Version '+VERSION;
 let myName = '', theirName = 'Your person';
 
 function lobbyError(t){ $('lobbyMsg').textContent = t; show('lobbyMsg',true); }
@@ -307,7 +297,7 @@ async function swapTrack(kind, constraints){
   stream.removeTrack(old); stream.addTrack(t);
   t.enabled = kind==='audio' ? micOn : camOn;
   $('me').srcObject = stream; if (kind==='audio') meter('me',stream);
-  call?.peerConnection?.getSenders().find(s=>s.track?.kind===kind)?.replaceTrack(t);
+  for (const x of senders()) if (x.track===old) x.replaceTrack(t);
   return true;
 }
 function drawToggles(){
@@ -324,82 +314,99 @@ $('flip').onclick = async () => {
 };
 
 /* ---- Connection ----
-   A room has four seats, a to d, but only two people. The spare seats matter because a phone
-   that went to sleep can leave its old seat blocked for a minute. Until two people are together,
-   the later seat keeps ringing every earlier one. */
-const SEATS = 'abcd';
-let peer, mySeat = '', role = 'a', conn, call, live = false, lastHeard = 0, rtt = 100, pend = {}, blocked = false, fullUntil = 0;
-const seat = r => `twoseats-${room}-${r}`;
-const seatOf = id => id===seat(id.slice(-1)) && SEATS.includes(id.slice(-1)) ? id.slice(-1) : '';
-const send = m => { if (conn?.open) conn.send(m); };
+   Both phones join one room, publish their camera, and watch the other's. The room ID also
+   scrambles the introduction messages. Only two people are let in. */
+let net, mySid = '', role = 'a', live = false, partner = null, lastHeard = 0, rtt = 100, relayOnly = false, foundAt = 0, fullUntil = 0;
+let known = new Map(), asked = new Map(), media = new Map(), early = new Map();   // stream -> connection id, stream -> when asked, connection id -> their picture and sound
 const setStatus = t => $('status').textContent = t;
+const send = m => { if (live && partner) net?.sendData(m,{uuid:partner.uuid}); };
+const TAB = (()=>{ let t; try { t=sessionStorage.getItem('ts-tab'); } catch {} if (!/^[a-z0-9]{8}$/.test(t||'')) { t=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>(n%36).toString(36)).join(''); try { sessionStorage.setItem('ts-tab',t); } catch {} } return t; })();
+const isOurs = sid => /^ts[a-z0-9]{14}$/.test(sid||''), tabOf = sid => sid.slice(2,10);
+const senders = () => net ? [...net.connections.values()].flatMap(c=>c.publisher?.pc?.getSenders?.()||[]) : [];
 
-function sit(i=0){
-  if (peer) { const o=peer; peer=null; o.destroy(); }
-  mySeat = SEATS[i]; pend = {};
-  const p = peer = new Peer(seat(mySeat), {config:{iceServers:iceServers()}});
-  p.on('open', () => { if (p!==peer) return; if (!live && !blocked) setStatus('Waiting'); ring(); for (const t of SEATS.slice(i+1)) p.connect(seat(t),{metadata:{knock:1}}); });
-  p.on('connection', c => {
-    const from = seatOf(c.peer);
-    if (p!==peer || !from) return c.close();
-    if (from<mySeat) { c.close(); if (live && conn?.peer!==c.peer) return; lost(); pend[from]?.c.close(); pend[from]=null; ring(); return; } // an earlier seat just sat down: ring it now
-    if (c.metadata?.knock) return c.close();
-    const same = conn && c.metadata?.uid===conn.uid;
-    if (live && !same && now()-lastHeard<7000) { c.on('open',()=>{ c.send({k:'full'}); setTimeout(()=>c.close(),500); }); return; }
-    useConn(c);
+function hangup(){ const n=net; net=null; if (n) Promise.resolve(n.disconnect()).catch(()=>{}); known=new Map(); asked=new Map(); media=new Map(); early=new Map(); }
+async function sit(){
+  hangup(); foundAt = 0;
+  mySid = 'ts'+TAB+[...crypto.getRandomValues(new Uint8Array(6))].map(n=>(n%36).toString(36)).join('');
+  const n = net = new VDONinjaSDK({salt:'vdo.ninja',password:'twoseats-'+room,forceTURN:relayOnly,maxReconnectAttempts:1000});
+  const on = (e,f) => n.addEventListener(e,x=>{ if (n===net) f(x.detail||{}); });
+  const found = d => { if (Array.isArray(d.list)) for (const x of d.list) meet(x.streamID||x,x.UUID||x.uuid); if (d.streamID) meet(d.streamID,d.uuid); };
+  on('listing',found); on('videoaddedtoroom',found);
+  on('track',d=>{ let m=media.get(d.uuid); if (!m) media.set(d.uuid,m=new MediaStream()); for (const t of m.getTracks()) if (t.kind===d.track.kind) m.removeTrack(t); m.addTrack(d.track); if (partner?.uuid===d.uuid) picture(); });
+  on('dataChannelOpen',d=>{
+    if (d.type==='viewer') { if (isOurs(d.streamID)) known.set(d.streamID,d.uuid); together(d.streamID,d.uuid); }
+    else guard(d.uuid);
   });
-  p.on('call', c => { if (!seatOf(c.peer) || (live && c.peer!==conn.peer)) return c.close(); c.answer(stream); useCall(c); });
-  p.on('disconnected', () => setTimeout(()=>{ if (p===peer && !p.destroyed && p.disconnected!==false) p.reconnect(); }, 1500));
-  p.on('error', e => {
-    if (p!==peer) return;
-    if (e.type==='peer-unavailable') { const t=seatOf(String(e.message||'').trim().split(' ').pop()); if (t) { pend[t]?.c.close(); pend[t]=null; } return; }
-    if (e.type==='unavailable-id') { if (live) return; if (i<3) sit(i+1); else { setStatus('Room is busy, retrying'); peer=null; p.destroy(); setTimeout(()=>{ if (!peer) sit(0); },5000); } return; }
-    if (['network','server-error','socket-error','socket-closed'].includes(e.type)) { if (!live) setStatus('Reconnecting'); if (p.destroyed) setTimeout(()=>{ if (p===peer) sit(0); },3000); }
+  on('dataReceived',({data:m,uuid})=>{
+    if (!m || typeof m!=='object' || !m.k) return;
+    if (m.k==='full') { if (live && partner.uuid!==uuid) return; lost(true); foundAt=0; asked.clear(); early.clear(); fullUntil=now()+20000; setStatus('Room is full'); $('waitText').textContent='Two people are already in this room'; return; }
+    if (partner?.uuid===uuid) { lastHeard=now(); hear(m); }
+    else if (!live) { const e=early.get(uuid)||[]; if (e.length<40) e.push(m); early.set(uuid,e); } // their hello can beat our side being ready
   });
+  on('bye',d=>{ if (live && d.UUID===partner.uuid) lost(); });
+  on('userLeft',d=>{ for (const [sid,u] of known) if (u===d.UUID) { known.delete(sid); asked.delete(sid); } });
+  on('disconnected',()=>{ if (!live) setStatus('Reconnecting'); });
+  on('reconnected',()=>{ if (!live) setStatus('Waiting'); });
+  fullUntil = 0;
+  on('reconnectFailed',()=>{ if (!live) sit(); });
+  if (!live) setStatus(relayOnly?'Trying a relay':'Connecting');
+  try {
+    await n.connect(); await n.joinRoom({room:'twoseats_'+room}); await n.publish(stream,{streamID:mySid});
+    if (n===net && !live) setStatus(relayOnly?'Trying a relay':'Waiting');
+    for (const sid of known.keys()) if (n===net) meet(sid);
+  } catch { if (n===net) { setStatus('Reconnecting'); setTimeout(()=>{ if (n===net) sit(); },3000); } }
 }
-function ring(){
-  if (live || !peer?.open || now()<fullUntil) return;
-  for (const t of SEATS) { if (t>=mySeat) break; if (pend[t] && now()-pend[t].at<14000) continue; pend[t]?.c.close(); const c=peer.connect(seat(t),{reliable:true,metadata:{uid:myUid()}}); if (c) { pend[t]={c,at:now()}; useConn(c); } }
+function meet(sid,uuid){
+  if (!isOurs(sid) || sid===mySid || tabOf(sid)===TAB) return;
+  if (uuid || !known.has(sid)) known.set(sid,uuid||known.get(sid)||'');
+  if (!net?.state.publishing) return;
+  if (live) {
+    if (sid===partner.sid || (tabOf(sid)!==tabOf(partner.sid) && now()-lastHeard<7000)) return;
+    lost(true);  // same person came back after a reload or a nap, or the old line is dead
+  }
+  if (now()<fullUntil || now()-(asked.get(sid)??-1e9)<25000) return;
+  asked.set(sid,now()); if (!foundAt) foundAt = now();
+  net.view(sid,{audio:true,video:true}).catch(()=>asked.delete(sid));
 }
-const myUid = () => store.get('ts-uid')||'';
-function useConn(c){
-  let gone = false; const p = peer;
-  // They were found, but no path between the networks opened: say so on both phones
-  setTimeout(()=>{ if (!live && !gone && !c.open && p===peer && c.peerConnection?.remoteDescription) block(); },11000); // a remote description means they really answered
-  c.on('open', () => {
-    if (conn && conn!==c) { const o=conn; conn=null; o.close(); }
-    conn = c; c.uid = c.metadata?.uid; live = true; blocked = false; lastHeard = now(); role = mySeat<seatOf(c.peer)?'a':'b';
-    send({k:'hi',name:myName,s:snapshot(),uid:myUid()}); drawToggles();
-    if (role==='b') { call?.close(); useCall(peer.call(c.peer,stream)); }
-    setStatus('Together'); if (saver) setTimeout(tune,3000);
-  });
-  c.on('data', m => { if (c!==conn) return; lastHeard = now(); if (m?.k==='full') { fullUntil = now()+15000; lost(); setStatus('Room is full'); $('waitText').textContent = 'Two people are already in this room'; return; } if (m?.k==='hi' && m.uid) c.uid = String(m.uid); hear(m); });
-  c.on('close', () => { gone = true; if (c===conn) lost(); });
+function together(sid,uuid){
+  if (!isOurs(sid) || now()<fullUntil) return;
+  if (live) { if (partner.sid!==sid) return; partner.uuid=uuid; picture(); return; }
+  partner = {sid,uuid}; live = true; lastHeard = now(); role = mySid<sid?'a':'b'; foundAt = 0;
+  for (const x of [...asked.keys()]) if (x!==sid) { asked.delete(x); net.stopViewing(x); }
+  for (const u of net.connections.keys()) guard(u);
+  send({k:'hi',name:myName,s:snapshot()}); drawToggles(); picture();
+  setStatus('Together'); if (saver) setTimeout(tune,3000);
+  const e=early.get(uuid)||[]; early.clear(); e.forEach(hear);
 }
-function block(){
-  if (blocked) return; blocked = true;
-  setStatus('Network is blocking'); $('waitText').textContent = 'They are here, but your networks block the call'; tell('Tap Fix connection to get through.');
+// Someone started watching us. If two people are already together, turn a third away.
+function guard(uuid){
+  if (!live || uuid===partner.uuid) return;
+  const sid=[...known].find(([,u])=>u===uuid)?.[0]; if (sid && tabOf(sid)===tabOf(partner.sid)) return;
+  const n=net, c=n.connections.get(uuid)?.publisher; if (!c) return;
+  c.pc.getSenders().forEach(x=>x.replaceTrack(null).catch(()=>{}));
+  n.sendData({k:'full'},{uuid}); setTimeout(()=>{ if (partner?.uuid!==uuid) c.pc.close(); },800);
 }
-function useCall(c){
-  call = c;
-  // If picture and sound break but the room is still connected, b calls again
-  c.on('iceStateChanged', st => { if (st==='failed' && c===call && live && role==='b') { c.close(); useCall(peer.call(conn.peer,stream)); } });
-  c.on('stream', s => {
-    if (c!==call) return;
-    $('them').srcObject = s; meter('them',s); show('wait',false); show('themName',true);
-    $('them').play().catch(()=>{ say('Tap anywhere to hear them.'); addEventListener('pointerdown',()=>$('them').play(),{once:true}); });
-  });
+function picture(){
+  const s = media.get(partner?.uuid); if (!s || !s.getTracks().length) return;
+  const v = $('them'); if (v.srcObject!==s) v.srcObject = s;
+  if (s.getAudioTracks().length) meter('them',s);
+  show('wait',false); show('themName',true);
+  v.play().catch(e=>{ if (e.name!=='NotAllowedError') return; say('Tap anywhere to hear them.'); addEventListener('pointerdown',()=>v.play(),{once:true}); });
 }
-function lost(){
+function lost(quietly){
   if (!live) return;
-  live = false; const c = conn; conn = null; c?.close(); call?.close(); call = null;
+  const p = partner; live = false; partner = null; if (p) { asked.delete(p.sid); net?.stopViewing(p.sid); known.delete(p.sid); media.delete(p.uuid); }
   $('them').srcObject = null; show('wait',true); show('themName',false); show('themOff',false); theirMic = true; $('themOff').textContent='Camera off'; ready.them=false; drawReady();
-  $('waitText').textContent = theirName+' dropped off. Reconnecting'; setStatus('Waiting'); pend = {};
+  if (!quietly) $('waitText').textContent = theirName+' dropped off. Reconnecting'; setStatus('Waiting');
 }
 setInterval(()=>{
-  if (!peer) return;
-  if (live) { send({k:'ping',at:now()}); if (now()-lastHeard>12000) lost(); }
-  else ring();
+  if (!net) return;
+  if (live) { send({k:'ping',at:now()}); if (now()-lastHeard>12000) { lost(); sit(); } return; }
+  for (const sid of known.keys()) meet(sid);
+  if (!foundAt) return;
+  // They are in the room but no call yet. The kit is already trying its relays; after a while insist on them.
+  if (now()-foundAt>6000) $('waitText').textContent = 'Found them. Connecting the call';
+  if (now()-foundAt>25000) { relayOnly = !relayOnly; if (!relayOnly) tell('Still trying. Tap Fix connection for help.'); sit(); }
 },2000);
 
 function hear(m){
@@ -622,26 +629,15 @@ $('help').onclick = guide;
 $('more').onclick = () => { const o=$('moreRow').hidden; show('moreRow',o); $('more').setAttribute('aria-expanded',o); $('more').textContent=o?'Less':'More'; };
 
 /* ---- Fix connection ---- */
-function testRelay(x){ // resolves true only when the relay really gives us a way through
-  return new Promise(ok=>{ let pc; const end=v=>{ clearTimeout(t); pc?.close(); ok(v); }, t=setTimeout(()=>end(false),10000);
-    try { pc=new RTCPeerConnection({iceTransportPolicy:'relay',iceServers:[{urls:['udp','tcp'].map(k=>`turn:${x.s}?transport=${k}`),username:x.u,credential:x.p}]}); pc.onicecandidate=e=>{ if (e.candidate?.candidate.includes(' relay ')||e.candidate?.type==='relay') end(true); }; pc.createDataChannel('t'); pc.setLocalDescription().catch(()=>end(false)); } catch { end(false); } });
+async function fix(){
+  const how = el('p',{textContent:'Checking'}), step=t=>el('p',{textContent:t});
+  popup('Fix connection',[step(`1. Both phones must show the same room ID. Yours is ${roomCode()}.`),step(`2. Both phones must show Version ${VERSION} on the first screen. If not, close the page and open it again.`),step('3. Turn off any VPN, and keep this page open on both phones.'),how,
+    el('button',{textContent:'Try again now',onclick:()=>{ $('dlg').close(); if (!live) { relayOnly=false; sit(); } }}),el('button',{textContent:'Type a different room ID',onclick:()=>location.reload()})]);
+  how.textContent = (live?'You are connected, '+await path():known.size?'Your person is in the room. The call is still connecting':net?.state.roomJoined?'You are in the room. Your person has not been found yet':'This phone has not reached the call service. Check your internet')+'.';
 }
-function fix(){
-  const f=(ph,v,type='text')=>{ const e=el('input',{placeholder:ph,value:v||'',type,autocomplete:'off',autocapitalize:'off',spellcheck:false}); e.setAttribute('aria-label',ph); e.style.marginBottom='8px'; return e; };
-  const FREE=['free.expressturn.com:3478','relay1.expressturn.com:3478'];
-  const a=f('Server',relay?.s||FREE[0]), u=f('Username',relay?.u), p=f('Password',relay?.p), out=el('p',{className:'small'});
-  const go=el('button',{textContent:'Save and test',onclick:async()=>{
-    let x=relayOk({s:a.value,u:u.value,p:p.value}); if (!x) return out.textContent='Fill in the username and password exactly as the relay site shows them.';
-    go.disabled=true; out.textContent='Testing, up to 20 seconds'; let good=await testRelay(x); if (!good && FREE.includes(x.s)) { const y={...x,s:FREE.find(z=>z!==x.s)}; if (await testRelay(y)) { x=y; a.value=y.s; good=true; } } go.disabled=false;
-    if (!good) return out.textContent="The relay didn't answer. Check the server, username and password against the relay site.";
-    relay=x; saveRoom(); blocked=false; out.textContent='It works. Now tap Invite and send them the new link.'; if (!live) sit();
-  }});
-  const signup=el('a',{className:'btn',href:'https://www.expressturn.com/',target:'_blank',rel:'noopener',textContent:'Open the free relay site'}); signup.style.cssText='width:100%;margin-bottom:14px';
-  const later=el('button',{textContent:'Type a different room ID',onclick:()=>location.reload()});
-  const same=el('p',{textContent:`Both phones must show the same room ID. Yours is ${roomCode()}. Keep this page open on both.`});
-  const why=el('p',{textContent:(blocked?'You found each other, but your networks refuse a direct call. ':'If your networks refuse a direct call, ')+'A free relay carries it instead. Only one of you needs to do this, once.'});
-  const how=el('p',{textContent:'Sign up there, then copy the username and password from its dashboard into these boxes.'});
-  popup('Fix connection',blocked?[why,signup,how,u,p,a,go,out,later]:[same,why,signup,how,u,p,a,go,out,later]);
+async function path(){ // how the picture is travelling right now
+  try { for (const c of net.connections.values()) { const pc=c.viewer?.pc; if (!pc) continue; const st=await pc.getStats(); let id; st.forEach(x=>{ if (x.type==='transport') id=x.selectedCandidatePairId; }); let pair=id&&st.get(id); if (!pair) st.forEach(x=>{ if (x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded') pair=x; }); if (pair) return [pair.localCandidateId,pair.remoteCandidateId].some(k=>st.get(k)?.candidateType==='relay')?'through a relay':'directly'; } } catch {}
+  return 'and working';
 }
 $('fix').onclick = $('fix2').onclick = fix;
 
@@ -697,7 +693,7 @@ $('brb').onclick = () => {
 
 /* Data saver: smaller camera picture both ways, so the film gets the bandwidth */
 let saver=false;
-async function tune(){ for (const s of call?.peerConnection?.getSenders()||[]) if (s.track?.kind==='video') try { const p=s.getParameters(); for (const e of p.encodings||[]) { if (saver) { e.maxBitrate=150000; e.scaleResolutionDownBy=2; } else { delete e.maxBitrate; e.scaleResolutionDownBy=1; } } await s.setParameters(p); } catch {} }
+async function tune(){ for (const s of senders()) if (s.track?.kind==='video') try { const p=s.getParameters(); for (const e of p.encodings||[]) { if (saver) { e.maxBitrate=150000; e.scaleResolutionDownBy=2; } else { delete e.maxBitrate; e.scaleResolutionDownBy=1; } } await s.setParameters(p); } catch {} }
 function setSaver(on){ saver=on; $('saver').textContent=on?'Data saver is on':'Data saver'; $('saver').className=on?'off':''; tune(); }
 $('saver').onclick = () => { setSaver(!saver); send({k:'saver',on:saver}); toast(saver?'Smaller camera video, less data':'Full camera quality'); };
 
@@ -786,7 +782,7 @@ document.querySelectorAll('[data-surprise]').forEach(b=>b.onclick=()=>surprise()
 /* Messages for the features above */
 function extra(m){
   if (m.k==='us') merge(m.i);
-  if (m.k==='bye') { lost(); $('waitText').textContent=theirName+' left'; toast(theirName+' left'); }
+  if (m.k==='bye') { lost(true); $('waitText').textContent=theirName+' left'; toast(theirName+' left'); }
   if (m.k==='ready') { ready.them=!!m.on; if (m.on&&!ready.me) toast(theirName+' is ready. Tap Ready when you are.'); checkReady(); }
   if (m.k==='brb') { $('themOff').textContent=m.on?theirName+' will be right back':'Camera off'; toast(theirName+(m.on?' will be right back':' is back')); }
   if (m.k==='saver') setSaver(!!m.on);
@@ -813,16 +809,16 @@ document.addEventListener('visibilitychange',()=>{
   if (dead.length) Promise.all(dead.map(t=>swapTrack(t.kind,t.kind==='audio'?{audio:audioOpts}:{video:videoOpts()}))).then(ok=>{ if (ok.includes(false)) tell('Your camera or mic is still off. Tap Leave, then enter again.'); });
   if (resting) { resting = false; send({k:'brb',on:away}); drawToggles(); }
   applyYt();
-  if (!peer) return;
+  if (!net) return;
   // Phones freeze this page while you are in another app, so check the line and sit down again if it died
   if (live) { const t=now(); send({k:'ping',at:t}); setTimeout(()=>{ if (live && lastHeard<t) { lost(); sit(); } },4000); }
-  else if (Date.now()-hiddenAt>3000 || peer.disconnected) sit();
+  else if (Date.now()-hiddenAt>3000) sit();
 });
 let hiddenAt = 0;
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) hiddenAt = Date.now(); },true);
-addEventListener('online',()=>{ if (peer && !live) sit(); });
+addEventListener('online',()=>{ if (net && !live) sit(); });
 /* Leaving: hang up, let go of the camera and mic, and go back to the first screen */
-const letGo = () => { stream?.getTracks().forEach(t=>t.stop()); const o=peer; peer=null; o?.destroy(); audioCtx?.close?.().catch(()=>{}); };
+const letGo = () => { stream?.getTracks().forEach(t=>t.stop()); hangup(); audioCtx?.close?.().catch(()=>{}); };
 let leaving = false;
 $('leave').onclick = () => {
   if (leaving) return; leaving = true;
@@ -852,11 +848,11 @@ $('joinForm').onsubmit = async e => {
   if (!/^https?:$/.test(location.protocol) || !window.isSecureContext || !navigator.mediaDevices) return lobbyError('Cameras only work when this page is online at an https:// address. Put the file on a web host, then open that link in Chrome or Safari.');
   const typed = $('roomIn').value.trim();
   if (typed && !typedRoom(typed)) return lobbyError('A room ID needs 6 to 12 letters or numbers, with no symbols.');
-  relay = relayFrom(linkOf(typed)[2]||'') || relay; room = typed ? typedRoom(typed) : '';
+  room = typed ? typedRoom(typed) : '';
   myName = $('name').value.trim() || 'Me'; store.set('ts-name',myName);
   $('joinBtn').disabled = true; $('joinBtn').textContent = 'Opening the doors';
   audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume?.();
-  try { if (!window.Peer) await load(PEERJS[0]).catch(()=>load(PEERJS[1])); }
+  try { if (!window.VDONinjaSDK) await load(KIT); }
   catch { $('joinBtn').disabled=false; $('joinBtn').textContent='Turn on camera and enter'; return lobbyError('The call service did not load. Check your connection and try again.'); }
   await getMedia();
   if (!room) { room = [...crypto.getRandomValues(new Uint8Array(6))].map(n=>'abcdefghijkmnpqrstuvwxyz23456789'[n%32]).join(''); }
