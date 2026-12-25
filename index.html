@@ -65,12 +65,12 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
     <h1 id="lobbyTitle">Movie night, two seats</h1>
     <p id="lobbyText">See each other on camera and watch the same thing at the same moment.</p>
     <label>Your name<input id="name" maxlength="24" autocomplete="given-name" required></label>
+    <label>Room ID<input id="roomIn" maxlength="700" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Empty makes a new one"><span class="small">Both of you type the same ID. Use 6 to 12 letters or numbers that others won't guess.</span></label>
     <button class="main" id="joinBtn">Turn on camera and enter</button>
     <p id="lobbyNight" hidden></p>
     <p id="lobbyMsg" role="alert" hidden></p>
     <button type="button" id="install" hidden>Install as an app</button>
     <p class="small" id="iosTip" hidden>To install on iPhone, open this page in Safari, tap Share, then Add to Home Screen.</p>
-    <details><summary>Change room</summary><div class="swap"><input id="roomIn" aria-label="Room link" placeholder="Paste their room link" autocomplete="off"><button type="button" id="roomGo">Use this link</button><button type="button" id="roomNew">Start a new room</button></div></details>
     <p class="small">The call goes between your two devices. Only share the room link with each other.</p>
   </form>
 </main>
@@ -245,8 +245,11 @@ const load = src => new Promise((ok,no)=>{const s=document.createElement('script
 const show = (id,on) => { $(id).hidden = !on; };
 
 /* ---- Room link ---- */
-const linkOf = t => String(t).trim().match(/(?:^|#)([a-z0-9]{12,40})(?:\.([\w-]{8,600}))?$/) || [];
-const roomOf = t => linkOf(t)[1];
+const linkOf = t => String(t).trim().match(/(?:^|#)([a-z0-9]{6,40})(?:\.([\w-]{8,600}))?$/) || [];
+const short = r => r && r.length>12 ? r.slice(0,8) : r; // older, longer links lead to the same short room
+const roomOf = t => short(linkOf(t)[1]);
+// What someone types: a link, or an ID in any case, with or without spaces and dashes
+const typedRoom = t => { t=String(t).trim(); return /[#/]/.test(t) ? roomOf(t) : (t.toLowerCase().replace(/[\s-]/g,'').match(/^[a-z0-9]{6,12}$/)||[])[0]; };
 /* A relay carries the call when two networks can't reach each other directly.
    It is saved on the phone and travels only inside your invite link, never in this file. */
 const packRelay = x => btoa(unescape(encodeURIComponent(JSON.stringify([x.s,x.u,x.p])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -261,14 +264,13 @@ function relayOk({s,u,p}){
 let relay = relayFrom(linkOf(location.hash)[2]||'') || relayFrom(store.get('ts-relay')||'');
 let room = roomOf(location.hash) || roomOf(store.get('ts-room')||'');
 const saveRoom = () => { store.set('ts-room',room); if (relay) store.set('ts-relay',packRelay(relay)); history.replaceState(null,'',location.pathname+'#'+room+(relay?'.'+packRelay(relay):'')); };
-const roomCode = () => room.slice(0,4).toUpperCase();
+const roomCode = () => room.toUpperCase();
 const iceServers = () => [{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},...(relay?[{urls:['udp','tcp'].map(t=>`turn:${relay.s}?transport=${t}`),username:relay.u,credential:relay.p}]:[])];
 // On Android, YouTube's Share button can send a video straight here
 const shared = new URLSearchParams(location.search);
 let pending = ['url','text','title'].flatMap(k=>(shared.get(k)||'').split(/\s+/)).filter(x=>/^https?:/.test(x)).map(videoId).find(Boolean);
 if (room) { saveRoom(); $('lobbyTitle').textContent = 'Your seat is saved'; $('lobbyText').textContent = pending ? 'Your video is ready. Enter to play it for both of you.' : 'This is your room. Enter whenever you both are ready.'; }
-$('roomGo').onclick = () => { const r = roomOf($('roomIn').value); if (!r) return lobbyError("That isn't a room link. Ask them to tap Invite and send it again."); room = r; relay = relayFrom(linkOf($('roomIn').value)[2]||'') || relay; saveRoom(); $('roomIn').value=''; lobbyError('Room changed. You can enter now.'); };
-$('roomNew').onclick = () => { room = ''; store.set('ts-room',''); history.replaceState(null,'',location.pathname); $('lobbyTitle').textContent='Movie night, two seats'; lobbyError('A new room will open when you enter. Send them the new link.'); };
+$('roomIn').value = room ? roomCode() : '';
 const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 let installEvent;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; show('install',true); });
@@ -599,7 +601,7 @@ setInterval(()=>{
 addEventListener('pointerdown',()=>{ if (audioCtx && audioCtx.state!=='running') audioCtx.resume?.(); });
 async function invite(){
   const url = location.href;
-  if (navigator.share) { try { await navigator.share({title:'Movie night',text:'Your seat is saved. Join me:',url}); return; } catch(e) { if (e.name==='AbortError') return; } }
+  if (navigator.share) { try { await navigator.share({title:'Movie night',text:`Join me for movie night. Room ID: ${roomCode()}`,url}); return; } catch(e) { if (e.name==='AbortError') return; } }
   try { await navigator.clipboard.writeText(url); say('Room link copied. Send it to them.'); } catch { say('Send them this link: '+url); }
 }
 $('invite').onclick = $('invite2').onclick = invite;
@@ -633,7 +635,7 @@ function fix(){
     if (!good) return out.textContent="The relay didn't answer. Check for a missing letter, or try again.";
     relay=x; saveRoom(); blocked=false; out.textContent='It works. Now tap Invite and send them the new link.'; if (!live) sit();
   }});
-  popup('Fix connection',[el('p',{textContent:`1. Both phones must show the same room code. Yours is ${roomCode()}. If theirs is different, send them your link with Invite.`}),el('p',{textContent:'2. Both keep this page open on screen at the same time.'}),el('p',{textContent:relay?'3. You have a relay saved. You can test or change it here.':'3. Still blocked? Add a free relay. It carries the call when mobile networks block it.'}),a,u,p,go,out]);
+  popup('Fix connection',[el('p',{textContent:`1. Both phones must show the same room ID. Yours is ${roomCode()}.`}),el('p',{textContent:'2. Both keep this page open on screen at the same time.'}),el('p',{textContent:relay?'3. You have a relay saved. You can test or change it here.':'3. Still blocked? Add a free relay. It carries the call when mobile networks block it.'}),a,u,p,go,out,el('button',{textContent:'Type a different room ID',onclick:()=>location.reload()})]);
 }
 $('fix').onclick = $('fix2').onclick = fix;
 
@@ -646,7 +648,7 @@ function clean(x){
   return {k:x.k,u:Math.min(+x.u,Date.now()+6e7),del:!!x.del,t:str(x.t,100),vid:/^[\w-]{11}$/.test(x.vid)?x.vid:'',at:+x.at||0,by:str(x.by,12),who:str(x.who,24),n:Math.max(0,Math.min(5,x.n|0)),of:str(x.of,120)};
 }
 const usKey = () => 'ts-us-'+room;
-function loadUs(){ us={}; try { for (const [id,x] of Object.entries(JSON.parse(store.get(usKey())||'{}'))) { const c=clean(x); if (c && !(c.del&&Date.now()-c.u>2.6e9)) us[id]=c; } } catch {} drawUs(); }
+function loadUs(){ us={}; try { const old=Object.keys(localStorage).find(k=>k.startsWith(usKey())&&k!==usKey()); if (old && !store.get(usKey())) store.set(usKey(),store.get(old)); } catch {} try { for (const [id,x] of Object.entries(JSON.parse(store.get(usKey())||'{}'))) { const c=clean(x); if (c && !(c.del&&Date.now()-c.u>2.6e9)) us[id]=c; } } catch {} drawUs(); }
 function put(id,x){ const o=us[id]; us[id]=clean({...o,del:false,...x,u:Math.max(Date.now(),(o?.u||0)+1)}); store.set(usKey(),JSON.stringify(us)); drawUs(); send({k:'us',i:{[id]:us[id]}}); }
 function merge(items){
   if (!items || typeof items!=='object') return; let ch=false;
@@ -818,17 +820,20 @@ addEventListener('hashchange',()=>location.reload());
 $('joinForm').onsubmit = async e => {
   e.preventDefault(); show('lobbyMsg',false);
   if (!/^https?:$/.test(location.protocol) || !window.isSecureContext || !navigator.mediaDevices) return lobbyError('Cameras only work when this page is online at an https:// address. Put the file on a web host, then open that link in Chrome or Safari.');
+  const typed = $('roomIn').value.trim();
+  if (typed && !typedRoom(typed)) return lobbyError('A room ID needs 6 to 12 letters or numbers, with no symbols.');
+  relay = relayFrom(linkOf(typed)[2]||'') || relay; room = typed ? typedRoom(typed) : '';
   myName = $('name').value.trim() || 'Me'; store.set('ts-name',myName);
   $('joinBtn').disabled = true; $('joinBtn').textContent = 'Opening the doors';
   audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume?.();
   try { if (!window.Peer) await load(PEERJS[0]).catch(()=>load(PEERJS[1])); }
   catch { $('joinBtn').disabled=false; $('joinBtn').textContent='Turn on camera and enter'; return lobbyError('The call service did not load. Check your connection and try again.'); }
   await getMedia();
-  if (!room) { room = [...crypto.getRandomValues(new Uint8Array(16))].map(n=>'abcdefghijkmnpqrstuvwxyz23456789'[n%32]).join(''); }
+  if (!room) { room = [...crypto.getRandomValues(new Uint8Array(6))].map(n=>'abcdefghijkmnpqrstuvwxyz23456789'[n%32]).join(''); }
   saveRoom();
   $('meName').firstChild.textContent = myName+' (you)';
   loadUs(); show('lobby',false); show('room',true); scrollTo(0,0);
-  drawToggles(); draw(); awake(); say('Headphones stop the film echoing into the call.'); sit(); $('code').textContent='Room '+roomCode(); setTimeout(playPending,6000); if (!store.get('ts-guide')) guide();
+  drawToggles(); draw(); awake(); say('Headphones stop the film echoing into the call.'); sit(); $('code').textContent='Room ID '+roomCode(); $('roomIn').value=roomCode(); setTimeout(playPending,6000); if (!store.get('ts-guide')) guide();
 };
 }
 </script>
