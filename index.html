@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two Seats</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a0713">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Two Seats">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<script>
+// iPhone saves the current address (with the room in it) when there is no manifest; everyone else gets the manifest
+var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+if (!IOS) { var l=document.createElement('link'); l.rel='manifest'; l.href='manifest.json'; document.head.append(l); }
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2a0713;--panel:#451022;--velvet:#8e1735;--pink:#ffc2d1;--ink:#fff1f3;--dim:#e3b0bd}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+p{margin:0}
+button,input,.btn{font:inherit;min-height:46px;border-radius:12px;border:0}
+button,.btn{background:var(--panel);color:var(--ink);padding:0 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button.main{background:var(--pink);color:#3b0818}
+button:disabled{opacity:.5;cursor:default}
+input{background:#1c040c;color:var(--ink);padding:0 14px;width:100%;border:1px solid #7a3147}
+input::placeholder{color:#c08f9d}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
+.mirror{transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#lobby{min-height:100dvh;background:var(--velvet);display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+#lobby svg{width:100%;height:clamp(210px,38vh,400px);display:block}
+#lobby form{width:min(100% - 40px,440px);margin:0 auto;padding:26px 0 calc(30px + env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start}
+#lobby h1{font-size:clamp(36px,9vw,52px)}
+#lobby label{font-weight:600;display:grid;gap:6px}
+#lobbyMsg{color:#fff;background:#5c0c21;padding:12px 14px;border-radius:12px}
+.small{font-size:14px}
+#lobby summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline}
+.swap{display:grid;gap:8px}
+</style>
+<main id="lobby">
+  <svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <rect width="800" height="400" fill="#2a0713"/>
+    <path d="M400 0 L70 300 H730Z" fill="#ffc2d1" opacity=".13"/>
+    <rect x="230" y="38" width="340" height="182" rx="8" fill="#fff1f3"/>
+    <path d="M400 171c-62-38-62-84-28-84 17 0 28 15 28 24 0-9 11-24 28-24 34 0 34 46-28 84Z" fill="#d92a55"/>
+    <path d="M0 0H150C158 130 120 250 0 330Z" fill="#a91f42"/><path d="M800 0H650C642 130 680 250 800 330Z" fill="#a91f42"/>
+    <g fill="none" stroke="#751029" stroke-width="7"><path d="M40 0C48 120 36 220 14 310M84 0C94 110 80 200 56 280M122 0C130 90 122 160 100 230"/><path d="M760 0C752 120 764 220 786 310M716 0C706 110 720 200 744 280M678 0C670 90 678 160 700 230"/></g>
+    <g fill="#160309"><circle cx="352" cy="262" r="34"/><path d="M296 400c0-70 20-100 56-100s56 30 56 100Z"/><circle cx="436" cy="268" r="32"/><path d="M402 262c-4 60-8 80-14 96h98c-10-20-14-50-16-92-2-46-64-48-68-4Z"/><path d="M384 400c0-60 20-88 54-88s54 28 54 88Z"/></g>
+    <path d="M268 400v-46q0-26 26-26h100q8 0 8 10v62ZM398 400v-62q0-10 8-10h100q26 0 26 26v46Z" fill="#c92b52"/>
+    <path d="M400 330v70" stroke="#751029" stroke-width="7"/>
+  </svg>
+  <form id="joinForm">
+    <h1 id="lobbyTitle">Movie night, two seats</h1>
+    <p id="lobbyText">See each other on camera and watch the same thing at the same moment.</p>
+    <label>Your name<input id="name" maxlength="24" autocomplete="given-name" required></label>
+    <button class="main" id="joinBtn">Turn on camera and enter</button>
+    <p id="lobbyMsg" role="alert" hidden></p>
+    <button type="button" id="install" hidden>Install as an app</button>
+    <p class="small" id="iosTip" hidden>To install on iPhone, open this page in Safari, tap Share, then Add to Home Screen.</p>
+    <details><summary>Change room</summary><div class="swap"><input id="roomIn" aria-label="Room link" placeholder="Paste their room link" autocomplete="off"><button type="button" id="roomGo">Use this link</button><button type="button" id="roomNew">Start a new room</button></div></details>
+    <p class="small">The call goes between your two devices. Only share the room link with each other.</p>
+  </form>
+</main>
+
+<style>
+#room{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.bar h2{font-size:22px;margin-right:auto}
+#status{font-size:14px;color:var(--dim)}
+.grid{display:grid;gap:12px;padding:0 0 16px}
+.watch,.cams,.side{padding-inline:14px}
+.stage{position:relative;aspect-ratio:16/9;background:#120207;overflow:hidden}
+.stage iframe,#ytBox{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fill{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:8px;padding:16px;background:var(--velvet)}
+.fill h2{font-size:clamp(22px,5vw,38px)}
+#clock{font:800 clamp(48px,14vw,120px)/1 Figtree,sans-serif;font-variant-numeric:tabular-nums}
+#nudge{position:absolute;left:50%;top:10px;translate:-50% 0;background:var(--pink);color:#3b0818;border-radius:10px;padding:8px 14px;font-weight:600;width:max-content;max-width:92%;pointer-events:none}
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cam{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--panel)}
+.cam b{position:absolute;left:8px;bottom:8px;background:#1c040cd0;border-radius:8px;padding:2px 9px;font-size:14px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:10px;background:var(--panel);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row>button{flex:1 1 auto}
+.off{background:#fff1f3;color:#7d1130}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#1c040c;border-radius:14px;padding:4px;margin-bottom:10px}
+.tabs button{background:none}.tabs button[aria-pressed=true]{background:var(--velvet)}
+.pane{display:grid;gap:10px}
+.inline{display:grid;grid-template-columns:1fr auto;gap:8px}
+.hint{font-size:14px;color:var(--dim)}
+.hint a{color:var(--pink)}
+.side{display:grid;gap:10px;align-content:start}
+#log{height:170px;overflow-y:auto;background:#1c040c;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+#log p{overflow-wrap:anywhere}#log p.sys{color:var(--dim);font-size:14px}#log b{color:var(--pink)}
+.chat{display:grid;grid-template-columns:1fr auto auto;gap:8px}
+#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+#hearts svg{position:absolute;bottom:-60px;width:46px;animation:up 3s ease-out forwards}
+@keyframes up{to{transform:translateY(-85vh) rotate(14deg);opacity:0}}
+@media(min-width:900px){
+ .grid{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto 1fr;padding:0 16px 16px;gap:14px;max-width:1500px;margin:auto}
+ .left{grid-row:1/3}.stage{border-radius:16px}.watch{padding:12px 0 0}.cams,.side{padding:0}
+ .cams{grid-template-columns:1fr}.cam{aspect-ratio:16/10}
+}
+/* big screen: picture fills, faces float */
+.big{position:fixed;inset:0;background:#120207;z-index:10;overflow:hidden}
+.big .bar,.big .watch,.big .side{display:none}
+.big .grid{display:block;padding:0;max-width:none}
+.big .stage{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+.big .cams{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:clamp(110px,17vw,230px);grid-template-columns:1fr;padding:0;z-index:12}
+.big .cam{aspect-ratio:4/3}
+#exitBig{display:none}
+.big #exitBig{display:flex;position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:12}
+</style>
+<main id="room" hidden>
+  <div class="bar"><h2>Two Seats</h2><span id="status" role="status">Connecting</span><button id="invite">Invite</button></div>
+  <button id="exitBig">Exit big screen</button>
+  <div class="grid">
+    <div class="left">
+      <div class="stage">
+        <div id="ytBox"><div id="yt"></div></div>
+        <div class="fill" id="empty"><h2>What are we watching?</h2><p>Paste a YouTube link below. It opens for both of you.</p></div>
+        <div class="fill" id="other" hidden><p id="cue">Get to the same spot, then count in</p><div id="clock">0:00</div><p id="cue2" class="small"></p></div>
+        <div id="nudge" hidden>Tap play on the video to catch up</div>
+      </div>
+      <div class="watch">
+        <div class="tabs"><button id="tabYt" aria-pressed="true">YouTube</button><button id="tabOther" aria-pressed="false">Netflix and others</button></div>
+        <div class="pane" id="paneYt">
+          <form class="inline" id="ytForm"><input id="ytUrl" aria-label="YouTube link" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button class="main">Watch</button></form>
+          <p class="hint">Play, pause or skip and it happens on both screens. <a href="https://www.youtube.com" target="_blank" rel="noopener">Find a video on YouTube</a></p>
+          <button id="bigYt">Big screen with our faces</button>
+        </div>
+        <div class="pane" id="paneOther" hidden>
+          <div class="row"><button class="main" id="go">Count us in: 3, 2, 1</button></div>
+          <div class="row"><button id="back10">Back 10s</button><button id="fwd10">Forward 10s</button><button id="zero">Restart clock</button></div>
+          <form class="inline" id="timeForm"><input id="timeIn" aria-label="Set clock to a time" placeholder="Set time, like 42:10" autocomplete="off"><button>Set</button></form>
+          <p class="hint">Netflix can't play inside other sites, so each of you opens it in your own account. Press play when the count hits zero. Tap "Float their video" to keep each other on top of the film. You'll hear beeps when either of you starts or pauses the clock.</p>
+          <a class="btn" href="https://www.netflix.com" target="_blank" rel="noopener">Open Netflix</a>
+        </div>
+      </div>
+    </div>
+    <div class="cams">
+      <div class="cam"><video id="them" autoplay playsinline></video><b id="themName" hidden></b><div id="wait"><span id="waitText">Waiting for your person</span><button class="main" id="invite2">Send link</button></div></div>
+      <div class="cam"><video id="me" class="mirror" autoplay playsinline muted></video><b id="meName">You</b></div>
+    </div>
+    <div class="side">
+      <div class="row"><button id="mic">Mute</button><button id="cam">Camera off</button><button id="flip">Flip</button><button id="pip">Float their video</button></div>
+      <div id="log" role="log" aria-label="Chat"></div>
+      <form class="chat" id="chatForm"><input id="chatIn" aria-label="Message" placeholder="Message" maxlength="500" autocomplete="off"><button>Send</button><button type="button" id="heart" aria-label="Send a heart"><svg viewBox="0 0 24 22" width="22" aria-hidden="true"><path d="M12 21C-3 11 1 1 7 1c3 0 5 3 5 5 0-2 2-5 5-5 6 0 10 10-5 20Z" fill="#ff6d92"/></svg></button></form>
+    </div>
+  </div>
+</main>
+<div id="hearts" aria-hidden="true"></div>
+
+<script>
+{
+/* ---- Settings ----
+   Calls normally connect through PeerJS's free servers. If your two networks
+   can't reach each other, put your own TURN details here (many hosts have a free tier):
+   const ICE = [{urls:'turn:example.com:443',username:'...',credential:'...'}];           */
+const ICE = null;
+const PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+
+const $ = id => document.getElementById(id);
+const now = () => performance.now();
+const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const load = src => new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+const show = (id,on) => { $(id).hidden = !on; };
+
+/* ---- Room link ---- */
+const roomOf = t => (String(t).trim().match(/(?:^|#)([a-z0-9]{12,40})$/)||[])[1];
+let room = roomOf(location.hash) || roomOf(store.get('ts-room')||'');
+const saveRoom = () => { store.set('ts-room',room); history.replaceState(null,'',location.pathname+'#'+room); };
+// On Android, YouTube's Share button can send a video straight here
+const shared = new URLSearchParams(location.search);
+let pending = ['url','text','title'].flatMap(k=>(shared.get(k)||'').split(/\s+/)).filter(x=>/^https?:/.test(x)).map(videoId).find(Boolean);
+if (room) { saveRoom(); $('lobbyTitle').textContent = 'Your seat is saved'; $('lobbyText').textContent = pending ? 'Your video is ready. Enter to play it for both of you.' : 'This is your room. Enter whenever you both are ready.'; }
+$('roomGo').onclick = () => { const r = roomOf($('roomIn').value); if (!r) return lobbyError("That isn't a room link. Ask them to tap Invite and send it again."); room = r; saveRoom(); $('roomIn').value=''; lobbyError('Room changed. You can enter now.'); };
+$('roomNew').onclick = () => { room = ''; store.set('ts-room',''); history.replaceState(null,'',location.pathname); $('lobbyTitle').textContent='Movie night, two seats'; lobbyError('A new room will open when you enter. Send them the new link.'); };
+const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let installEvent;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; show('install',true); });
+addEventListener('appinstalled', () => show('install',false));
+$('install').onclick = async () => { await installEvent?.prompt(); show('install',false); };
+if (IOS && !installed) show('iosTip',true);
+function playPending(){ if (!pending) return; const vid = pending; pending = ''; change({mode:'yt',vid,playing:true,t:0,base:0}); }
+$('name').value = store.get('ts-name') || '';
+let myName = '', theirName = 'Your person';
+
+function lobbyError(t){ $('lobbyMsg').textContent = t; show('lobbyMsg',true); }
+
+/* ---- Camera and mic ---- */
+let stream, facing = 'user', audioCtx, micOn = true, camOn = true;
+const audioOpts = {echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+const videoOpts = () => ({facingMode:facing,width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}});
+const ask = c => navigator.mediaDevices.getUserMedia(c).then(s=>s.getTracks()).catch(()=>[]);
+async function getMedia(){
+  let tracks = await ask({audio:audioOpts,video:videoOpts()});
+  if (!tracks.length) tracks = [...await ask({audio:audioOpts}), ...await ask({video:videoOpts()})];
+  const hasA = tracks.some(t=>t.kind==='audio'), hasV = tracks.some(t=>t.kind==='video');
+  // Placeholders keep the call working both ways when a camera or mic is missing
+  if (!hasA) { tracks.push(audioCtx.createMediaStreamDestination().stream.getAudioTracks()[0]); micOn = false; }
+  if (!hasV) { const c=document.createElement('canvas');c.width=320;c.height=240;const g=c.getContext('2d');setInterval(()=>{g.fillStyle='#451022';g.fillRect(0,0,320,240)},1000);tracks.push(c.captureStream(1).getVideoTracks()[0]); camOn = false; }
+  stream = new MediaStream(tracks);
+  $('me').srcObject = stream;
+  if (!hasA || !hasV) say(`No access to your ${!hasA&&!hasV?'camera or mic':!hasV?'camera':'mic'}. Allow it in the browser's site settings, then reload.`);
+}
+async function swapTrack(kind, constraints){
+  const old = stream.getTracks().find(t=>t.kind===kind);
+  old.stop(); // phones can't open two cameras at once
+  const [t] = await ask(constraints);
+  if (!t) return false;
+  stream.removeTrack(old); stream.addTrack(t);
+  t.enabled = kind==='audio' ? micOn : camOn;
+  $('me').srcObject = stream;
+  call?.peerConnection?.getSenders().find(s=>s.track?.kind===kind)?.replaceTrack(t);
+  return true;
+}
+function drawToggles(){
+  $('mic').textContent = micOn?'Mute':'Unmute'; $('mic').className = micOn?'':'off';
+  $('cam').textContent = camOn?'Camera off':'Camera on'; $('cam').className = camOn?'':'off';
+}
+$('mic').onclick = () => { micOn=!micOn; stream.getAudioTracks().forEach(t=>t.enabled=micOn); drawToggles(); };
+$('cam').onclick = () => { camOn=!camOn; stream.getVideoTracks().forEach(t=>t.enabled=camOn); drawToggles(); };
+$('flip').onclick = async () => {
+  const was = facing; facing = facing==='user'?'environment':'user';
+  if (!await swapTrack('video',{video:videoOpts()})) { facing = was; if(!await swapTrack('video',{video:videoOpts()})) say('Could not switch camera.'); }
+  $('me').className = facing==='user'?'mirror':'';
+};
+
+/* ---- Connection ----
+   A room has two seats, a and b. Seat b keeps knocking on seat a until it answers. */
+let peer, role, conn, call, live = false, lastHeard = 0, rtt = 100, dialing = 0;
+const seat = r => `twoseats-${room}-${r}`;
+const send = m => { if (conn?.open) conn.send(m); };
+const setStatus = t => $('status').textContent = t;
+
+function sit(r){
+  role = r;
+  const p = peer = new Peer(seat(r), ICE ? {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},...ICE]}} : {});
+  // A newly seated a rings b once, so b drops any dead line and dials straight away
+  p.on('open', () => { if (!live) setStatus('Waiting'); role==='b' ? dial() : p.connect(seat('b')); });
+  p.on('connection', c => {
+    if (c.peer===seat('b') && role==='a') return useConn(c);
+    c.close();
+    if (c.peer===seat('a') && role==='b') { lost(); dial(); }
+  });
+  p.on('call', c => { if (c.peer!==seat('b')) return c.close(); c.answer(stream); useCall(c); });
+  p.on('disconnected', () => setTimeout(()=>{ if (p===peer && !p.destroyed) p.reconnect(); }, 2000));
+  p.on('error', e => {
+    if (e.type==='peer-unavailable') { dialing = 0; return; } // seat a is empty: knock again on the next tick
+    if (e.type==='unavailable-id') {
+      p.destroy();
+      if (r==='a') sit('b');
+      else { setStatus('Room is full, retrying'); setTimeout(()=>sit('a'),4000); }
+    } else if (['network','server-error','socket-error','socket-closed'].includes(e.type)) {
+      if (!live) setStatus('Reconnecting');
+      if (p.destroyed) setTimeout(()=>sit('a'),3000);
+    }
+  });
+}
+function dial(){ if (live || !peer?.open) return; dialing = now(); const c = peer.connect(seat('a'),{reliable:true}); if (c) useConn(c); }
+function useConn(c){
+  const ready = () => {
+    if (conn && conn!==c) conn.close();
+    conn = c; live = true; lastHeard = now();
+    send({k:'hi',name:myName,s:snapshot()});
+    if (role==='b') { call?.close(); useCall(peer.call(seat('a'),stream)); }
+    setStatus('Together');
+  };
+  c.on('open', ready);
+  c.on('data', m => { if (c===conn) { lastHeard = now(); hear(m); } });
+  c.on('close', () => { if (c===conn) lost(); });
+}
+function useCall(c){
+  call = c;
+  c.on('stream', s => {
+    if (c!==call) return;
+    $('them').srcObject = s; show('wait',false); show('themName',true);
+    $('them').play().catch(()=>{ say('Tap anywhere to hear them.'); addEventListener('pointerdown',()=>$('them').play(),{once:true}); });
+  });
+}
+function lost(){
+  if (!live) return;
+  live = false; const c = conn; conn = null; c?.close(); call?.close(); call = null;
+  $('them').srcObject = null; show('wait',true); show('themName',false);
+  $('waitText').textContent = theirName+' dropped off. Reconnecting'; setStatus('Waiting');
+}
+setInterval(()=>{
+  if (!peer) return;
+  if (live) { send({k:'ping',at:now()}); if (now()-lastHeard>12000) lost(); }
+  else if (role==='b' && now()-dialing>8000) dial();
+},2000);
+
+function hear(m){
+  if (!m || typeof m!=='object') return;
+  if (m.k==='ping') send({k:'pong',at:m.at});
+  if (m.k==='pong') rtt = rtt*.6 + (now()-m.at)*.4;
+  if (m.k==='hi') { theirName = String(m.name||'Your person').slice(0,24); $('themName').textContent = theirName; say(theirName+' is here'); if (m.s && (m.s.rev>want.rev || (m.s.rev===want.rev && role==='b'))) adopt(m.s); playPending(); }
+  if (m.k==='state' && m.s && (m.s.rev>want.rev || (m.s.rev===want.rev && role==='b'))) { const old={...want}; adopt(m.s); announce(old,theirName); }
+  if (m.k==='beat' && m.rev===want.rev && want.playing) { want.t = +m.t; want.at = now()-rtt/2; }
+  if (m.k==='chat') say(String(m.t).slice(0,500),theirName);
+  if (m.k==='heart') heart();
+}
+
+/* ---- What we're watching, shared by both sides ----
+   pos() is where playback should be right now. Below `base` it is still counting in. */
+let want = {rev:0,by:'',mode:'yt',vid:'',playing:false,t:0,base:0,at:now()};
+const pos = () => want.playing ? want.t+(now()-want.at)/1000 : want.t;
+const snapshot = () => ({rev:want.rev,by:want.by,mode:want.mode,vid:want.vid,playing:want.playing,t:pos(),base:want.base});
+function adopt(s){
+  want = {rev:+s.rev||0,by:s.by==='a'?'a':'b',mode:s.mode==='other'?'other':'yt',vid:/^[\w-]{11}$/.test(s.vid)?s.vid:'',playing:!!s.playing,t:+s.t||0,base:+s.base||0,at:now()};
+  if (want.playing) want.at -= rtt/2;
+  beeped = null; draw(); applyYt(true);
+}
+function change(patch){
+  const old = {...want};
+  want = {...want,t:pos(),...patch,rev:want.rev+1,by:role,at:now()};
+  beeped = null; send({k:'state',s:snapshot()}); draw(); applyYt(); announce(old,'You');
+}
+function announce(old,who){
+  if (want.mode!==old.mode) return;
+  if (want.vid!==old.vid) say(who+' picked a new video');
+  else if (want.playing!==old.playing) { say(who+(want.playing?' pressed play':' paused')); if (want.mode==='other' && !want.playing) beep(330,.35); }
+}
+const fmt = s => { s=Math.max(0,Math.floor(s)); const h=s/3600|0,m=(s/60|0)%60,x=String(s%60).padStart(2,'0'); return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`; };
+
+function draw(){
+  const o = want.mode==='other';
+  $('tabYt').setAttribute('aria-pressed',!o); $('tabOther').setAttribute('aria-pressed',o);
+  show('paneYt',!o); show('paneOther',o); show('other',o); show('empty',!o&&!want.vid);
+  $('go').textContent = want.playing ? 'Pause both' : 'Count us in: 3, 2, 1';
+  tick();
+}
+let beeped = null;
+function tick(){
+  if (want.mode!=='other') return;
+  const p = pos(), left = Math.ceil(want.base-p);
+  if (want.playing && left>0) { $('clock').textContent = left; $('cue').textContent = 'Press play in'; $('cue2').textContent = 'Start from '+fmt(want.base); if (beeped!==left) { beeped=left; beep(520,.12); } }
+  else {
+    if (want.playing && beeped===1) { beep(880,.4); beeped=0; }
+    $('clock').textContent = fmt(p);
+    $('cue').textContent = want.playing ? (p-want.base<2?'Play!':'You should both be at') : (p?'Paused. Both stop at':'Get to the same spot, then count in');
+    $('cue2').textContent = '';
+  }
+}
+setInterval(tick,100);
+function beep(f,d){
+  if (!audioCtx) return; audioCtx.resume?.();
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
+  o.frequency.value=f; g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+d);
+}
+$('tabYt').onclick = () => { if (want.mode!=='yt') change({mode:'yt',playing:false,t:0,base:0}); };
+$('tabOther').onclick = () => { if (want.mode!=='other') change({mode:'other',playing:false,t:0,base:0}); };
+$('go').onclick = () => { const t=Math.max(pos(),want.base); want.playing ? change({playing:false,t,base:t}) : change({playing:true,t:want.t-3,base:want.t}); };
+const jump = t => { t=Math.max(0,t); change({t,base:t}); };
+$('back10').onclick = () => jump(pos()-10);
+$('fwd10').onclick = () => jump(pos()+10);
+$('zero').onclick = () => change({playing:false,t:0,base:0});
+$('timeForm').onsubmit = e => { e.preventDefault(); const v=$('timeIn').value.trim(); if (/^\d+(:\d{1,2}){0,2}$/.test(v)) { const n=v.split(':').map(Number); jump(n.length===1?n[0]*60:n.reduce((a,b)=>a*60+b)); $('timeIn').value=''; } else say('Type the time like 42:10 or 1:05:30.'); };
+
+/* ---- YouTube ---- */
+let yt, ytReady = false, ytVid = '', quiet = 0, applied = 0, loadingApi = false;
+function videoId(s){
+  s = s.trim(); if (/^[\w-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(/^https?:/.test(s)?s:'https://'+s), h = u.hostname.replace(/^(www|m|music)\./,'');
+    const id = h==='youtu.be' ? u.pathname.split('/')[1] : /^youtube(-nocookie)?\.com$/.test(h) ? u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)||[])[1] : '';
+    return /^[\w-]{11}$/.test(id||'') ? id : '';
+  } catch { return ''; }
+}
+$('ytForm').onsubmit = e => {
+  e.preventDefault(); const id = videoId($('ytUrl').value);
+  if (!id) return say("That isn't a YouTube video link. Use Share, then Copy link, in YouTube.");
+  $('ytUrl').value=''; $('ytUrl').blur(); change({mode:'yt',vid:id,playing:true,t:0,base:0});
+};
+function applyYt(){
+  if (want.mode!=='yt' || !want.vid) { if (ytReady) { quiet=now()+1500; yt.pauseVideo(); } show('nudge',false); return; }
+  if (!yt) {
+    if (loadingApi) return; loadingApi = true;
+    window.onYouTubeIframeAPIReady = () => {
+      yt = new YT.Player('yt',{width:'100%',height:'100%',videoId:want.vid,playerVars:{playsinline:1,rel:0,fs:0,autoplay:want.playing?1:0,start:Math.floor(Math.max(0,pos())),origin:location.origin},
+        events:{onReady(){ytReady=true;ytVid=yt.getVideoData?.().video_id||'';applyYt()},onStateChange:onYt,onError(e){say(e.data===100?'That video is private or was removed.':[101,150].includes(e.data)?"This video's owner doesn't allow it on other sites. Try another upload.":'YouTube could not play this video (error '+e.data+').')}}});
+    };
+    load('https://www.youtube.com/iframe_api').catch(()=>{loadingApi=false;say('YouTube did not load. Check your connection or ad blocker.')});
+    return;
+  }
+  if (!ytReady) return;
+  quiet = now()+1500; applied = now();
+  const p = Math.max(0,pos());
+  if (ytVid!==want.vid) { ytVid = want.vid; yt[want.playing?'loadVideoById':'cueVideoById']({videoId:want.vid,startSeconds:p}); return; }
+  if (Math.abs(yt.getCurrentTime()-p)>1) yt.seekTo(p,true);
+  want.playing ? yt.playVideo() : yt.pauseVideo();
+}
+function onYt(e){
+  if (want.mode!=='yt' || !want.vid) return;
+  if (e.data===1) show('nudge',false);
+  if (now()<quiet || document.hidden) return;
+  const t = yt.getCurrentTime(), off = t-pos();
+  if (e.data===1) {
+    if (!want.playing) change({playing:true,t});
+    else if (Math.abs(off)>2) { if (off<0 && now()-applied<8000) { quiet=now()+1500; yt.seekTo(pos(),true); } else change({t}); }
+  }
+  if (e.data===2 && want.playing) {
+    // Dragging the seek bar fires a brief pause, so wait a moment before pausing both
+    setTimeout(()=>{ if (yt.getPlayerState()===2 && want.playing && want.mode==='yt' && now()>quiet && !document.hidden) change({playing:false,t:yt.getCurrentTime()}); },350);
+  }
+  if (e.data===0) want = {...want,playing:false,t,at:now()};
+}
+setInterval(()=>{
+  if (want.mode==='other') { if (live && want.by===role && want.playing) send({k:'beat',rev:want.rev,t:pos()}); return; }
+  if (!ytReady || !want.vid || ytVid!==want.vid || now()<quiet || document.hidden) return;
+  const st = yt.getPlayerState(), t = yt.getCurrentTime(), off = t-pos();
+  if (want.playing) {
+    show('nudge', st!==1 && st!==3 && st!==0 && now()-applied>2500);
+    if (st!==1) return;
+    if (want.by===role || !live) { want.t=t; want.at=now(); send({k:'beat',rev:want.rev,t}); }
+    else if (Math.abs(off)>1.2) { quiet=now()+1500; applied=now(); yt.seekTo(pos(),true); }
+  } else if (st===2 && Math.abs(off)>1) change({t}); // moved the seek bar while paused
+},1500);
+
+/* ---- Big screen, floating video, chat ---- */
+$('bigYt').onclick = () => { $('room').classList.add('big'); $('room').requestFullscreen?.().catch(()=>{}); screen.orientation?.lock?.('landscape').catch(()=>{}); };
+const small = () => $('room').classList.remove('big');
+$('exitBig').onclick = () => { small(); if (document.fullscreenElement) document.exitFullscreen(); };
+document.addEventListener('fullscreenchange',()=>{ if (!document.fullscreenElement) small(); });
+$('pip').onclick = async () => {
+  const v = $('them');
+  try {
+    if (!v.srcObject) return say('This works once they have joined.');
+    if (document.pictureInPictureElement) await document.exitPictureInPicture();
+    else if (v.requestPictureInPicture) await v.requestPictureInPicture();
+    else if (v.webkitSetPresentationMode) v.webkitSetPresentationMode('picture-in-picture');
+    else say("This browser can't float video. Try Chrome, Edge or Safari.");
+  } catch { say('Could not float the video. Try again in a moment.'); }
+};
+function say(text,who){
+  const p = document.createElement('p');
+  if (who) { const b=document.createElement('b'); b.textContent=who+' '; p.append(b); } else p.className='sys';
+  p.append(text); $('log').append(p); $('log').scrollTop = 1e6;
+}
+$('chatForm').onsubmit = e => { e.preventDefault(); const t=$('chatIn').value.trim(); if (!t) return; if (!live) return say('They need to be here to get your message.'); send({k:'chat',t}); say(t,'You'); $('chatIn').value=''; };
+function heart(){ for (let i=0;i<6;i++) { const s=$('heart').firstElementChild.cloneNode(true); s.style.left=10+Math.random()*75+'%'; s.style.animationDelay=i*.12+'s'; $('hearts').append(s); setTimeout(()=>s.remove(),4000); } }
+$('heart').onclick = () => { heart(); send({k:'heart'}); };
+async function invite(){
+  const url = location.href;
+  if (navigator.share) { try { await navigator.share({title:'Movie night',text:'Your seat is saved. Join me:',url}); return; } catch(e) { if (e.name==='AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); say('Room link copied. Send it to them.'); } catch { say('Send them this link: '+url); }
+}
+$('invite').onclick = $('invite2').onclick = invite;
+
+/* ---- Keep going after the phone sleeps or the tab is hidden ---- */
+const awake = () => navigator.wakeLock?.request('screen').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden || !stream) return;
+  awake(); audioCtx?.resume?.();
+  for (const t of stream.getTracks()) if (t.readyState==='ended') swapTrack(t.kind,t.kind==='audio'?{audio:audioOpts}:{video:videoOpts()});
+  applyYt();
+});
+addEventListener('pagehide',()=>peer?.destroy());
+addEventListener('pageshow',e=>{ if (e.persisted) location.reload(); });
+addEventListener('hashchange',()=>location.reload());
+
+/* ---- Enter ---- */
+$('joinForm').onsubmit = async e => {
+  e.preventDefault(); show('lobbyMsg',false);
+  if (!/^https?:$/.test(location.protocol) || !window.isSecureContext || !navigator.mediaDevices) return lobbyError('Cameras only work when this page is online at an https:// address. Put the file on a web host, then open that link in Chrome or Safari.');
+  myName = $('name').value.trim() || 'Me'; store.set('ts-name',myName);
+  $('joinBtn').disabled = true; $('joinBtn').textContent = 'Opening the doors';
+  audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume?.();
+  try { if (!window.Peer) await load(PEERJS[0]).catch(()=>load(PEERJS[1])); }
+  catch { $('joinBtn').disabled=false; $('joinBtn').textContent='Turn on camera and enter'; return lobbyError('The call service did not load. Check your connection and try again.'); }
+  await getMedia();
+  if (!room) { room = [...crypto.getRandomValues(new Uint8Array(16))].map(n=>'abcdefghijkmnpqrstuvwxyz23456789'[n%32]).join(''); }
+  saveRoom();
+  $('meName').textContent = myName+' (you)';
+  show('lobby',false); show('room',true); scrollTo(0,0);
+  drawToggles(); draw(); awake(); say('Headphones stop the film echoing into the call.'); sit('a'); setTimeout(playPending,6000);
+};
+}
+</script>
+</body>
+</html>
