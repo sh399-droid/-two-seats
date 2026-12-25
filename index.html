@@ -166,7 +166,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
     <div class="left">
       <div class="stage">
         <div id="ytBox"><div id="yt"></div></div>
-        <div class="fill" id="empty"><h2>What are we watching?</h2><p>Paste a YouTube link below. It opens for both of you.</p></div>
+        <div class="fill" id="empty"><h2>What are we watching?</h2><p>Paste a YouTube link below, or let us choose.</p><button class="main" data-surprise>Surprise me</button></div>
         <div class="fill" id="other" hidden><p id="cue">Get to the same spot, then count in</p><div id="clock">0:00</div><p id="cue2" class="small"></p></div>
         <div id="nudge" hidden>Tap play on the video to catch up</div>
       </div>
@@ -175,6 +175,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
         <div class="pane" id="paneYt">
           <form class="inline" id="ytForm"><input id="ytUrl" aria-label="YouTube link" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button class="main" id="ytGo">Paste</button></form>
           <p class="hint">Play, pause or skip and it happens on both screens. <a href="https://www.youtube.com" target="_blank" rel="noopener">Find a video on YouTube</a></p>
+          <button data-surprise>Surprise me with a video</button>
           <div class="row"><button id="addQ">Add to Up next</button><button id="readyYt">Ready?</button></div>
           <div class="row"><button id="yb">Back 10s</button><button id="yf">Forward 10s</button><button id="sync">Sync now</button></div>
           <button id="bigYt">Big screen with our faces</button>
@@ -460,7 +461,7 @@ function applyYt(){
     if (loadingApi) return; loadingApi = true;
     window.onYouTubeIframeAPIReady = () => {
       yt = new YT.Player('yt',{width:'100%',height:'100%',videoId:want.vid,playerVars:{playsinline:1,rel:0,fs:0,autoplay:want.playing?1:0,start:Math.floor(Math.max(0,pos())),origin:location.origin},
-        events:{onReady(){ytReady=true;ytVid=yt.getVideoData?.().video_id||'';applyYt()},onStateChange:onYt,onError(e){ytBad=true;show('nudge',false);tell(e.data===100?'That video is private or was removed.':[101,150].includes(e.data)?'YouTube will not play this video here. Try another upload of it.':'YouTube could not play this video (error '+e.data+').')}}});
+        events:{onReady(){ytReady=true;ytVid=yt.getVideoData?.().video_id||'';applyYt()},onStateChange:onYt,onError(e){ytBad=true;show('nudge',false);if (surpriseFailed()) return;tell(e.data===100?'That video is private or was removed.':[101,150].includes(e.data)?'YouTube will not play this video here. Try another upload of it.':'YouTube could not play this video (error '+e.data+').')}}});
     };
     load('https://www.youtube.com/iframe_api').catch(()=>{loadingApi=false;say('YouTube did not load. Check your connection or ad blocker.')});
     return;
@@ -704,6 +705,21 @@ function drawUs(){
   drawRecs(); drawNight();
 }
 
+/* Surprise me: short films checked to be playable here. Skips ones you have had already. */
+const SURPRISE = [['aqz-KE-bpKQ','Big Buck Bunny'],['eRsGyueVLvQ','Sintel'],['R6MlUcmOul8','Tears of Steel'],['WhWc3b3KhnY','Spring'],['_cMxraX_5RE','Sprite Fright'],['UXqq0ZvbOnk','Charge'],['Y-rmzh0PI3c','Cosmos Laundromat'],['mN0zPOpADL4','Agent 327'],['PVGeM40dABA','Coffee Run'],['kNw8V_Fkw28','Hair Love'],['WjqiU5FgsYc','The Present'],['2REkk9SCRn0','In a Heartbeat'],['SkVqJ1SGeL0','Caminandes: Llamigos'],['u9lj-c29dxI','Wing It!'],['PDHIyrfMl_U','Alike'],['Ff82XtV78xo','Ahalya'],['R-Sk7fQGIjE','Juice']];
+let had = new Set((store.get('ts-had')||'').split(',')), mine = '', tries = 0;
+const markHad = v => { had.add(v); store.set('ts-had',[...had].join(',')); };
+function surprise(again){
+  tries = again===true ? tries+1 : 0;
+  let L = SURPRISE.filter(([v])=>v!==want.vid && !had.has(v) && !(us['h:'+v]&&!us['h:'+v].del));
+  if (!L.length) { had = new Set(); L = SURPRISE.filter(([v])=>v!==want.vid); }
+  const i = SURPRISE.indexOf(L[Math.random()*L.length|0]); mine = SURPRISE[i][0];
+  markHad(mine); watch(mine); send({k:'sup',i}); tell('Surprise: '+SURPRISE[i][1]);
+}
+// Only the phone that asked picks again, so you never get two different videos
+function surpriseFailed(){ if (!mine || mine!==want.vid || tries>=3) return false; setTimeout(()=>{ if (mine===want.vid) surprise(true); },600); return true; }
+document.querySelectorAll('[data-surprise]').forEach(b=>b.onclick=()=>surprise());
+
 /* Messages for the features above */
 function extra(m){
   if (m.k==='us') merge(m.i);
@@ -711,6 +727,7 @@ function extra(m){
   if (m.k==='brb') { $('themOff').textContent=m.on?theirName+' will be right back':'Camera off'; toast(theirName+(m.on?' will be right back':' is back')); }
   if (m.k==='saver') setSaver(!!m.on);
   if (m.k==='photo') { toast(theirName+' is taking a photo. Smile!'); photo(); }
+  if (m.k==='sup' && SURPRISE[m.i|0]) { const [v,t]=SURPRISE[m.i|0]; mine=''; markHad(v); tell(theirName+' picked a surprise: '+t); }
   if (m.k==='ask' && ASK[m.i|0]) card(m.i|0);
   if (m.k==='pick' && RECS[m.i|0]) pickCard(m.i|0);
 }
