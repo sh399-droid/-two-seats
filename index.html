@@ -145,6 +145,16 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 .big{position:fixed;inset:0;background:#120207;z-index:10;overflow:hidden}
 .big .bar,.big .watch,.big .side{display:none}
 .big #dots{display:flex;position:absolute;z-index:13;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:46px;padding:0;background:#451022aa}
+#mini,#miniShow{display:none}
+.big #mini{display:grid;gap:6px;position:absolute;z-index:12;left:50%;translate:-50% 0;bottom:calc(max(54px,env(safe-area-inset-bottom)) + var(--kb,0px));width:min(92vw,400px);padding:8px;border-radius:16px;background:rgb(28 4 12/.35);pointer-events:none}
+.big #mini.shut{display:none}.big #mini.shut+#miniShow{display:flex;position:absolute;z-index:12;left:50%;translate:-50% 0;bottom:max(54px,env(safe-area-inset-bottom));background:rgb(28 4 12/.35)}
+#miniLog{display:grid;gap:2px;font-size:15px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 2px #000}#miniLog:empty{display:none}
+#miniLog p{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#miniLog b{color:var(--pink)}
+#miniForm{display:grid;grid-template-columns:1fr auto auto;gap:6px;pointer-events:auto}
+#miniForm input,#miniForm button{min-height:44px;background:rgb(28 4 12/.35);border:1px solid rgb(255 194 209/.35);text-shadow:0 1px 3px #000}#miniForm input::placeholder{color:#ffdfe7}#miniForm button{padding:0 12px}
+#mini:focus-within{background:rgb(28 4 12/.7)}
+.big #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
+@media(max-width:600px){.big #toast{top:calc(200px + env(safe-area-inset-top));max-width:64vw}}
 .big.calm #exitBig,.big.calm #react{display:none}.big.calm #dots{opacity:.45}
 .big .grid{display:block;padding:0;max-width:none}
 .big .stage{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
@@ -160,6 +170,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
   <div id="hearts" aria-hidden="true"></div>
   <div id="toast" role="status" hidden></div><div id="snap" hidden></div>
   <dialog id="dlg"><h2 id="dlgT"></h2><div id="dlgB"></div><button class="main" id="dlgOk">Close</button></dialog>
+  <div id="mini"><div id="miniLog" aria-hidden="true"></div><form id="miniForm"><input id="miniIn" aria-label="Message" placeholder="Message" maxlength="500" autocomplete="off" enterkeyhint="send"><button>Send</button><button type="button" id="miniHide">Hide</button></form></div><button id="miniShow">Chat</button>
   <button id="dots" aria-label="Show or hide controls">•••</button>
   <button id="exitBig">Exit big screen</button>
   <div class="grid">
@@ -377,7 +388,7 @@ function hear(m){
   if (m.k==='hi') { theirName = String(m.name||'Your person').slice(0,24); $('themName').firstChild.textContent = theirName; say(theirName+' is here'); if (m.s && (m.s.rev>want.rev || (m.s.rev===want.rev && role==='b'))) adopt(m.s); playPending(); send({k:'us',i:us}); chime(); }
   if (m.k==='state' && m.s && (m.s.rev>want.rev || (m.s.rev===want.rev && role==='b'))) { const old={...want}; adopt(m.s); announce(old,theirName); }
   if (m.k==='beat' && m.rev===want.rev && want.playing) { want.t = +m.t; want.at = now()-rtt/2; }
-  if (m.k==='chat') { const t=String(m.t).slice(0,500); say(t,theirName); toast(theirName+': '+t); badge('chat'); }
+  if (m.k==='chat') { const t=String(m.t).slice(0,500); say(t,theirName); if (!$('room').classList.contains('big') || $('mini').classList.contains('shut')) toast(theirName+': '+t); badge('chat'); }
   extra(m);
   if (m.k==='av') { theirMic = !!m.mic; show('themOff',!m.cam); }
   if (m.k==='react' && EMOJI.includes(m.e)) float(m.e,theirName);
@@ -519,8 +530,15 @@ function say(text,who){
   const p = document.createElement('p');
   if (who) { const b=document.createElement('b'); b.textContent=who+' '; p.append(b); } else p.className='sys';
   p.append(text); $('log').append(p); $('log').scrollTop = 1e6;
+  if (who) { $('miniLog').append(p.cloneNode(true)); while ($('miniLog').childElementCount>3) $('miniLog').firstChild.remove(); }
 }
-$('chatForm').onsubmit = e => { e.preventDefault(); const t=$('chatIn').value.trim(); if (!t) return; if (!live) return say('They need to be here to get your message.'); send({k:'chat',t}); say(t,'You'); $('chatIn').value=''; };
+const sendChat = box => e => { e.preventDefault(); const t=box.value.trim(); if (!t) return; if (!live) return toast('They need to be here to get your message.'); send({k:'chat',t}); say(t,'You'); box.value=''; };
+$('chatForm').onsubmit = sendChat($('chatIn')); $('miniForm').onsubmit = sendChat($('miniIn'));
+$('miniHide').onclick = () => { $('miniIn').blur(); $('mini').classList.add('shut'); };
+$('miniShow').onclick = () => $('mini').classList.remove('shut');
+// Lift the box above the phone keyboard
+const lift = () => { const v=visualViewport, k=document.activeElement===$('miniIn') ? Math.max(0,innerHeight-v.height-v.offsetTop) : 0; $('mini').style.setProperty('--kb',(k>80?k-46:0)+'px'); };
+if (window.visualViewport) { visualViewport.addEventListener('resize',lift); visualViewport.addEventListener('scroll',lift); $('miniIn').addEventListener('blur',()=>setTimeout(lift,50)); }
 const EMOJI = ['❤️','😂','😘','😍','😮','😭','🔥','👏'];
 $('react').innerHTML = EMOJI.map(e=>`<button type="button" aria-label="Send ${e}">${e}</button>`).join('');
 $('react').onclick = e => { const b = e.target.closest('button'); if (!b) return; const x = b.textContent; float(x,'You'); send({k:'react',e:x}); };
