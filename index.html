@@ -18,7 +18,8 @@ if (!IOS) { var l=document.createElement('link'); l.rel='manifest'; l.href='mani
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Young+Serif&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#2a0713;--panel:#451022;--velvet:#8e1735;--pink:#ffc2d1;--ink:#fff1f3;--dim:#e3b0bd}
+:root{color-scheme:dark;--bg:#2a0713;--panel:#451022;--velvet:#8e1735;--pink:#ffc2d1;--ink:#fff1f3;--dim:#e3b0bd;--tint:rgb(255 214 0/.01)} /* --tint: yellow over everything; raise .01 for more */
+body::after{content:"";position:fixed;inset:0;background:var(--tint);pointer-events:none;z-index:60}dialog,#room.big::after{background-image:linear-gradient(var(--tint),var(--tint))}#room.big::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:40}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -239,7 +240,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 2;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 2.1;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -253,7 +254,8 @@ const short = r => r && r.length>12 ? r.slice(0,8) : r; // older, longer links l
 const roomOf = t => short(linkOf(t)[1]);
 // What someone types: a link, or an ID in any case, with or without spaces and dashes
 const typedRoom = t => { t=String(t).trim(); return /[#/]/.test(t) ? roomOf(t) : (t.toLowerCase().replace(/[\s-]/g,'').match(/^[a-z0-9]{6,12}$/)||[])[0]; };
-let room = roomOf(location.hash) || roomOf(store.get('ts-room')||'');
+// An iPhone home screen icon always opens the address it was made with, so there the last room used wins
+let room = (navigator.standalone && roomOf(store.get('ts-room')||'')) || roomOf(location.hash) || roomOf(store.get('ts-room')||'');
 const saveRoom = () => { store.set('ts-room',room); history.replaceState(null,'',location.pathname+'#'+room); };
 const roomCode = () => room.toUpperCase();
 // On Android, YouTube's Share button can send a video straight here
