@@ -79,7 +79,7 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
 #room{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .bar{display:flex;align-items:center;gap:10px;padding:10px 14px}
 .bar h2{font-size:22px;margin-right:auto}
-#status{font-size:14px;color:var(--dim)}
+#status{font-size:14px;color:var(--dim);text-align:right;line-height:1.25}.bar button{flex:none;padding:0 13px}@media(max-width:480px){.bar{gap:8px}.bar h2{font-size:18px;white-space:nowrap}}
 .grid{display:grid;gap:12px;padding:0 0 16px}
 .watch,.cams,.side{padding-inline:14px}
 .stage{position:relative;aspect-ratio:16/9;background:#120207;overflow:hidden}
@@ -167,7 +167,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 .big #exitBig{display:flex;position:absolute;left:calc(64px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:12}
 </style>
 <main id="room" hidden>
-  <div class="bar"><h2>Two Seats</h2><span id="status" role="status">Connecting</span><button id="invite">Invite</button></div>
+  <div class="bar"><h2>Two Seats</h2><span id="status" role="status">Connecting</span><button id="invite">Invite</button><button id="leave" class="off">Leave</button></div>
   <div id="hearts" aria-hidden="true"></div>
   <div id="toast" role="status" hidden></div><div id="snap" hidden></div>
   <dialog id="dlg"><h2 id="dlgT"></h2><div id="dlgB"></div><button class="main" id="dlgOk">Close</button></dialog>
@@ -780,6 +780,7 @@ document.querySelectorAll('[data-surprise]').forEach(b=>b.onclick=()=>surprise()
 /* Messages for the features above */
 function extra(m){
   if (m.k==='us') merge(m.i);
+  if (m.k==='bye') { lost(); $('waitText').textContent=theirName+' left'; toast(theirName+' left'); }
   if (m.k==='ready') { ready.them=!!m.on; if (m.on&&!ready.me) toast(theirName+' is ready. Tap Ready when you are.'); checkReady(); }
   if (m.k==='brb') { $('themOff').textContent=m.on?theirName+' will be right back':'Camera off'; toast(theirName+(m.on?' will be right back':' is back')); }
   if (m.k==='saver') setSaver(!!m.on);
@@ -802,7 +803,9 @@ const awake = () => navigator.wakeLock?.request('screen').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{
   if (document.hidden || !stream) return;
   awake(); audioCtx?.resume?.();
-  for (const t of stream.getTracks()) if (t.readyState==='ended') swapTrack(t.kind,t.kind==='audio'?{audio:audioOpts}:{video:videoOpts()});
+  const dead = stream.getTracks().filter(t=>t.readyState==='ended');
+  if (dead.length) Promise.all(dead.map(t=>swapTrack(t.kind,t.kind==='audio'?{audio:audioOpts}:{video:videoOpts()}))).then(ok=>{ if (ok.includes(false)) tell('Your camera or mic is still off. Tap Leave, then enter again.'); });
+  if (resting) { resting = false; send({k:'brb',on:away}); drawToggles(); }
   applyYt();
   if (!peer) return;
   // Phones freeze this page while you are in another app, so check the line and sit down again if it died
@@ -812,7 +815,28 @@ document.addEventListener('visibilitychange',()=>{
 let hiddenAt = 0;
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) hiddenAt = Date.now(); },true);
 addEventListener('online',()=>{ if (peer && !live) sit(); });
-addEventListener('pagehide',()=>peer?.destroy());
+/* Leaving: hang up, let go of the camera and mic, and go back to the first screen */
+const letGo = () => { stream?.getTracks().forEach(t=>t.stop()); const o=peer; peer=null; o?.destroy(); audioCtx?.close?.().catch(()=>{}); };
+let leaving = false;
+$('leave').onclick = () => {
+  if (leaving) return; leaving = true;
+  stream?.getTracks().forEach(t=>t.stop()); $('me').srcObject = $('them').srcObject = null; if (ytReady) yt.pauseVideo();
+  send({k:'bye'});
+  try { sessionStorage.setItem('ts-left','1'); } catch {}
+  setTimeout(()=>{ letGo(); location.reload(); },300); // the short wait lets the goodbye arrive
+};
+try { if (sessionStorage.getItem('ts-left')) { sessionStorage.removeItem('ts-left'); lobbyError('You left. Your camera and mic are off, so you can close this page.'); } } catch {}
+// On a phone, exiting the browser also turns them off after a few seconds. Coming back turns them on again.
+// Kept on while you watch Netflix together or float their video, since you are still talking then.
+const PHONE = IOS || /Android/.test(navigator.userAgent);
+let restT;
+document.addEventListener('visibilitychange',()=>{
+  clearTimeout(restT);
+  if (!document.hidden || !PHONE || !stream) return;
+  restT = setTimeout(()=>{ if (!document.hidden || want.mode==='other' || document.pictureInPictureElement || $('them').webkitPresentationMode==='picture-in-picture') return; send({k:'brb',on:true}); send({k:'av',mic:false,cam:false}); resting = true; stream.getTracks().forEach(t=>t.stop()); },8000);
+});
+let resting = false;
+addEventListener('pagehide',letGo);
 addEventListener('pageshow',e=>{ if (e.persisted) location.reload(); });
 addEventListener('hashchange',()=>location.reload());
 
