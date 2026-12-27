@@ -151,10 +151,15 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 .big .bar,.big .watch,.big .side{display:none}
 .big #dots{display:flex;position:absolute;z-index:13;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:46px;padding:0;background:#451022aa}
 #mini,#miniShow{display:none}
-.big #mini{display:grid;gap:6px;position:absolute;z-index:12;left:50%;translate:-50% 0;bottom:calc(max(54px,env(safe-area-inset-bottom)) + var(--kb,0px));width:min(92vw,400px);padding:8px;border-radius:16px;background:rgb(28 4 12/.35);pointer-events:none}
+.big #mini{display:grid;gap:6px;position:absolute;z-index:14;left:50%;translate:-50% 0;bottom:calc(max(54px,env(safe-area-inset-bottom)) + var(--kb,0px));width:min(92vw,400px);padding:8px;border-radius:16px;background:rgb(28 4 12/.35);pointer-events:none}
 .big #mini.shut{display:none}.big #mini.shut+#miniShow{display:flex;position:absolute;z-index:12;left:50%;translate:-50% 0;bottom:max(54px,env(safe-area-inset-bottom));background:rgb(28 4 12/.35)}
 #miniLog{display:grid;gap:2px;font-size:15px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 2px #000}#miniLog:empty{display:none}
-#miniLog p{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#miniLog b{color:var(--pink)}
+#miniLog{max-height:min(30dvh,190px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgb(255 194 209/.6) transparent;align-content:start}
+#miniLog p{overflow-wrap:anywhere}
+#grip{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;height:30px;margin:-8px -8px -4px;display:grid;place-items:center;position:relative}
+#grip::before{content:"";width:46px;height:5px;border-radius:3px;background:rgb(255 241 243/.75);box-shadow:0 1px 3px #0008}
+#mini.drag #grip{cursor:grabbing}.big #mini.drag{background:rgb(28 4 12/.6)}
+#miniNew{position:absolute;right:8px;top:4px;min-height:26px;padding:0 10px;font-size:13px;border-radius:8px;background:var(--pink);color:#3b0818}#miniLog b{color:var(--pink)}
 #miniForm{display:grid;grid-template-columns:1fr auto auto;gap:6px;pointer-events:auto}
 #miniForm input,#miniForm button{min-height:44px;background:rgb(28 4 12/.35);border:1px solid rgb(255 194 209/.35);text-shadow:0 1px 3px #000}#miniForm input::placeholder{color:#ffdfe7}#miniForm button{padding:0 12px}
 #mini:focus-within{background:rgb(28 4 12/.7)}
@@ -175,7 +180,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
   <div id="hearts" aria-hidden="true"></div>
   <div id="toast" role="status" hidden></div><div id="snap" hidden></div>
   <dialog id="dlg"><h2 id="dlgT"></h2><div id="dlgB"></div><button class="main" id="dlgOk">Close</button></dialog>
-  <div id="mini"><div id="miniLog" aria-hidden="true"></div><form id="miniForm"><input id="miniIn" aria-label="Message" placeholder="Message" maxlength="500" autocomplete="off" enterkeyhint="send"><button>Send</button><button type="button" id="miniHide">Hide</button></form></div><button id="miniShow">Chat</button>
+  <div id="mini"><div id="grip" title="Drag to move. Double-tap to put it back."><button type="button" id="miniNew" hidden>New message</button></div><div id="miniLog" aria-hidden="true"></div><form id="miniForm"><input id="miniIn" aria-label="Message" placeholder="Message" maxlength="500" autocomplete="off" enterkeyhint="send"><button>Send</button><button type="button" id="miniHide">Hide</button></form></div><button id="miniShow">Chat</button>
   <button id="dots" aria-label="Show or hide controls">•••</button>
   <button id="exitBig">Exit big screen</button>
   <div class="grid">
@@ -242,7 +247,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 2.2;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 2.3;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -544,7 +549,7 @@ setInterval(()=>{
 },1500);
 
 /* ---- Big screen, floating video, chat ---- */
-$('bigYt').onclick = () => { calmSoon(); $('room').classList.add('big'); $('room').requestFullscreen?.().catch(()=>{}); screen.orientation?.lock?.('landscape').catch(()=>{}); };
+$('bigYt').onclick = () => { setTimeout(()=>{ place(); $('miniLog').scrollTop=1e6; },50); calmSoon(); $('room').classList.add('big'); $('room').requestFullscreen?.().catch(()=>{}); screen.orientation?.lock?.('landscape').catch(()=>{}); };
 const small = () => $('room').classList.remove('big','calm');
 $('exitBig').onclick = () => { small(); if (document.fullscreenElement) document.exitFullscreen(); };
 document.addEventListener('fullscreenchange',()=>{ if (!document.fullscreenElement) small(); });
@@ -562,15 +567,43 @@ function say(text,who){
   const p = document.createElement('p');
   if (who) { const b=document.createElement('b'); b.textContent=who+' '; p.append(b); } else p.className='sys';
   p.append(text); $('log').append(p); $('log').scrollTop = 1e6;
-  if (who) { $('miniLog').append(p.cloneNode(true)); while ($('miniLog').childElementCount>3) $('miniLog').firstChild.remove(); }
+  if (who) {
+    const m=$('miniLog'), low=m.scrollHeight-m.scrollTop-m.clientHeight<30||who==='You';
+    m.append(p.cloneNode(true)); while (m.childElementCount>150) m.firstChild.remove();
+    if (low) m.scrollTop=1e6; else show('miniNew',true); // reading older messages: don't jump
+  }
 }
 const sendChat = box => e => { e.preventDefault(); const t=box.value.trim(); if (!t) return; if (!live) return toast('They need to be here to get your message.'); send({k:'chat',t}); say(t,'You'); box.value=''; };
 $('chatForm').onsubmit = sendChat($('chatIn')); $('miniForm').onsubmit = sendChat($('miniIn'));
 $('miniHide').onclick = () => { $('miniIn').blur(); $('mini').classList.add('shut'); };
-$('miniShow').onclick = () => $('mini').classList.remove('shut');
-// Lift the box above the phone keyboard
-const lift = () => { const v=visualViewport, k=document.activeElement===$('miniIn') ? Math.max(0,innerHeight-v.height-v.offsetTop) : 0; $('mini').style.setProperty('--kb',(k>80?k-46:0)+'px'); };
-if (window.visualViewport) { visualViewport.addEventListener('resize',lift); visualViewport.addEventListener('scroll',lift); $('miniIn').addEventListener('blur',()=>setTimeout(lift,50)); }
+$('miniShow').onclick = () => { $('mini').classList.remove('shut'); place(); $('miniLog').scrollTop=1e6; };
+/* The big-screen chat can be dragged anywhere. Its place is kept as a share of the free space,
+   so it stays on screen when the phone turns, the chat grows or the keyboard opens. */
+let spot=null; try { const a=JSON.parse(store.get('ts-chat-spot')); if (a?.length===2 && a.every(n=>n>=0&&n<=1)) spot=a; } catch {}
+const typing = () => document.activeElement===$('miniIn');
+function place(){
+  const b=$('mini'), R=$('room'); if (!R.classList.contains('big') || b.classList.contains('shut')) return;
+  const v=window.visualViewport, k=typing()&&v?Math.max(0,innerHeight-v.height-v.offsetTop):0;
+  if (!spot) { b.style.cssText=''; b.style.setProperty('--kb',(k>80?k-46:0)+'px'); return; }
+  const x=spot[0]*(R.clientWidth-b.offsetWidth), y=spot[1]*(R.clientHeight-b.offsetHeight);
+  Object.assign(b.style,{translate:'none',bottom:'auto',left:Math.max(0,x)+'px',top:Math.max(0,k>80?Math.min(y,R.clientHeight-k-b.offsetHeight-6):y)+'px'});
+}
+{
+  const g=$('grip'), b=$('mini'); let from=null, tapAt=0;
+  g.addEventListener('pointerdown',e=>{ if (e.target.closest('button')) return; const q=b.getBoundingClientRect(); from={x:e.clientX,y:e.clientY,l:q.left,t:q.top,moved:false}; g.setPointerCapture(e.pointerId); b.classList.add('drag'); e.preventDefault(); });
+  g.addEventListener('pointermove',e=>{
+    if (!from) return; const dx=e.clientX-from.x, dy=e.clientY-from.y; if (!from.moved && Math.hypot(dx,dy)<5) return; from.moved=true;
+    const R=$('room').getBoundingClientRect(), w=R.width-b.offsetWidth, h=R.height-b.offsetHeight, f=(n,m)=>m>0?Math.min(1,Math.max(0,n/m)):0;
+    spot=[f(from.l+dx-R.left,w),f(from.t+dy-R.top,h)]; place();
+  });
+  const end=()=>{ if (!from) return; b.classList.remove('drag'); if (from.moved) store.set('ts-chat-spot',JSON.stringify(spot)); else if (now()-tapAt<400) { spot=null; store.set('ts-chat-spot',''); place(); tapAt=0; } else tapAt=now(); from=null; };
+  g.addEventListener('pointerup',end); g.addEventListener('pointercancel',end);
+  $('miniNew').onclick=()=>{ $('miniLog').scrollTop=1e6; };
+  $('miniLog').addEventListener('scroll',()=>{ const m=$('miniLog'); if (m.scrollHeight-m.scrollTop-m.clientHeight<30) show('miniNew',false); });
+  new ResizeObserver(place).observe(b); new ResizeObserver(place).observe($('room'));
+  $('miniIn').addEventListener('focus',()=>setTimeout(place,50)); $('miniIn').addEventListener('blur',()=>setTimeout(place,50));
+  if (window.visualViewport) { visualViewport.addEventListener('resize',place); visualViewport.addEventListener('scroll',place); }
+}
 const EMOJI = ['❤️','😂','😘','😍','😮','😭','🔥','👏'];
 $('react').innerHTML = EMOJI.map(e=>`<button type="button" aria-label="Send ${e}">${e}</button>`).join('');
 $('react').onclick = e => { const b = e.target.closest('button'); if (!b) return; const x = b.textContent; float(x,'You'); send({k:'react',e:x}); };
