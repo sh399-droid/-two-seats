@@ -198,7 +198,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
           <p class="hint">Play, pause or skip and it happens on both screens. <a href="https://www.youtube.com" target="_blank" rel="noopener">Find a video on YouTube</a></p>
           <button data-surprise>Surprise me with a video</button>
           <div class="row"><button id="addQ">Add to Up next</button><button id="readyYt">Ready?</button></div>
-          <div class="row"><button id="yb">Back 10s</button><button id="yf">Forward 10s</button><button id="sync">Sync now</button></div>
+          <div class="row"><button id="yb">Back 10s</button><button id="yf">Forward 10s</button><button id="sync">Sync now</button><button id="rate">Speed 1x</button></div>
           <button id="bigYt">Big screen with our faces</button>
         </div>
         <div class="pane" id="paneOther" hidden>
@@ -247,7 +247,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 2.3;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 2.4;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -433,11 +433,12 @@ function hear(m){
 
 /* ---- What we're watching, shared by both sides ----
    pos() is where playback should be right now. Below `base` it is still counting in. */
-let want = {rev:0,by:'',mode:'yt',vid:'',playing:false,t:0,base:0,at:now()};
-const pos = () => want.playing ? want.t+(now()-want.at)/1000 : want.t;
-const snapshot = () => ({rev:want.rev,by:want.by,mode:want.mode,vid:want.vid,playing:want.playing,t:pos(),base:want.base});
+let want = {rev:0,by:'',mode:'yt',vid:'',playing:false,t:0,base:0,rate:1,at:now()};
+const speed = () => want.mode==='yt' ? want.rate : 1;
+const pos = () => want.playing ? want.t+(now()-want.at)/1000*speed() : want.t;
+const snapshot = () => ({rev:want.rev,by:want.by,mode:want.mode,vid:want.vid,playing:want.playing,t:pos(),base:want.base,rate:want.rate});
 function adopt(s){
-  want = {rev:+s.rev||0,by:s.by==='a'?'a':'b',mode:s.mode==='other'?'other':'yt',vid:/^[\w-]{11}$/.test(s.vid)?s.vid:'',playing:!!s.playing,t:+s.t||0,base:+s.base||0,at:now()};
+  want = {rev:+s.rev||0,by:s.by==='a'?'a':'b',mode:s.mode==='other'?'other':'yt',vid:/^[\w-]{11}$/.test(s.vid)?s.vid:'',playing:!!s.playing,t:+s.t||0,base:+s.base||0,rate:Math.min(4,Math.max(.25,+s.rate||1)),at:now()};
   if (want.playing) want.at -= rtt/2;
   beeped = null; draw(); applyYt(true);
 }
@@ -448,6 +449,7 @@ function change(patch){
 }
 function announce(old,who){
   if (want.mode!==old.mode) return;
+  if (want.rate!==old.rate) { say(`${who} set the speed to ${want.rate}x`); if (who!=='You') toast(`${who} set the speed to ${want.rate}x`); }
   if (want.vid!==old.vid) say(who+' picked a new video');
   else if (want.playing!==old.playing) { if (who!=='You') toast(who+(want.playing?' pressed play':' paused')); say(who+(want.playing?' pressed play':' paused')); if (want.mode==='other' && !want.playing) beep(330,.35); }
 }
@@ -509,26 +511,35 @@ function applyYt(){
     if (loadingApi) return; loadingApi = true;
     window.onYouTubeIframeAPIReady = () => {
       yt = new YT.Player('yt',{width:'100%',height:'100%',videoId:want.vid,playerVars:{playsinline:1,rel:0,fs:0,autoplay:want.playing?1:0,start:Math.floor(Math.max(0,pos())),origin:location.origin},
-        events:{onReady(){ytReady=true;ytVid=yt.getVideoData?.().video_id||'';applyYt()},onStateChange:onYt,onError(e){ytBad=true;show('nudge',false);if (surpriseFailed()) return;tell(e.data===100?'That video is private or was removed.':[101,150].includes(e.data)?'YouTube will not play this video here. Try another upload of it.':'YouTube could not play this video (error '+e.data+').')}}});
+        events:{onReady(){ytReady=true;ytVid=yt.getVideoData?.().video_id||'';applyYt()},onStateChange:onYt,onPlaybackRateChange:e=>{ if (now()>quiet && want.mode==='yt' && want.vid && !document.hidden && e.data!==want.rate) change({rate:e.data,t:yt.getCurrentTime()}); },onError(e){ytBad=true;show('nudge',false);if (surpriseFailed()) return;tell(e.data===100?'That video is private or was removed.':[101,150].includes(e.data)?'YouTube will not play this video here. Try another upload of it.':'YouTube could not play this video (error '+e.data+').')}}});
     };
     load('https://www.youtube.com/iframe_api').catch(()=>{loadingApi=false;say('YouTube did not load. Check your connection or ad blocker.')});
     return;
   }
   if (!ytReady) return;
-  quiet = now()+1500; applied = now();
+  quiet = now()+1500; applied = now(); seen1 = null; late = 0;
   const p = Math.max(0,pos());
+  setRate();
   if (ytVid!==want.vid) { ytVid = want.vid; ytBad = false; yt[want.playing?'loadVideoById':'cueVideoById']({videoId:want.vid,startSeconds:p}); return; }
   if (Math.abs(yt.getCurrentTime()-p)>1) yt.seekTo(p,true);
   want.playing ? yt.playVideo() : yt.pauseVideo();
 }
+/* Telling a skip from a stall. While playing, time moves on by (seconds passed x speed). Less than that
+   is just buffering and must not drag the other phone back. Going backwards, or further ahead, is someone skipping. */
+let seen1 = null, late = 0;
+const note = t => { seen1 = {t,at:now()}; };
+const skipped = t => !!seen1 && (t<seen1.t-1 || t>seen1.t+(now()-seen1.at)/1000*speed()+2);
+function setRate(){ if (yt.getPlaybackRate && yt.getPlaybackRate()!==want.rate) { quiet = Math.max(quiet,now()+1200); yt.setPlaybackRate(want.rate); } $('rate').textContent = 'Speed '+want.rate+'x'; }
 function onYt(e){
   if (want.mode!=='yt' || !want.vid) return;
   if (e.data===1) show('nudge',false);
   if (now()<quiet || document.hidden) return;
-  const t = yt.getCurrentTime(), off = t-pos();
+  const t = yt.getCurrentTime();
   if (e.data===1) {
     if (!want.playing) change({playing:true,t});
-    else if (Math.abs(off)>2) { if (off<0 && now()-applied<8000) { quiet=now()+1500; yt.seekTo(pos(),true); } else change({t}); }
+    else if (skipped(t)) change({t});
+    else if (want.by===role || !live) { want.t=t; want.at=now(); } // we only buffered: carry on from here
+    note(t);
   }
   if (e.data===2 && want.playing) {
     // Dragging the seek bar fires a brief pause, so wait a moment before pausing both
@@ -543,9 +554,15 @@ setInterval(()=>{
   if (want.playing) {
     show('nudge', !ytBad && st!==1 && st!==3 && st!==0 && now()-applied>2500);
     if (st!==1) return;
-    if (want.by===role || !live) { want.t=t; want.at=now(); send({k:'beat',rev:want.rev,t}); }
-    else if (Math.abs(off)>1.2) { quiet=now()+1500; applied=now(); yt.seekTo(pos(),true); }
-  } else if (st===2 && Math.abs(off)>1) change({t}); // moved the seek bar while paused
+    if (skipped(t)) { note(t); return change({t}); }
+    note(t);
+    if (yt.getPlaybackRate && yt.getPlaybackRate()!==want.rate) setRate();
+    if (want.by===role || !live) { want.t=t; want.at=now(); send({k:'beat',rev:want.rev,t}); return; }
+    // Small differences are left alone. Every correction can cause buffering, so be sure first and don't repeat it quickly.
+    const gap=Math.abs(off); late = gap>1.5 ? late+1 : 0;
+    if (gap>4 ? now()-applied>4000 : late>=2 && now()-applied>8000) { late=0; seen1=null; quiet=now()+1500; applied=now(); yt.seekTo(pos()+.3*speed(),true); }
+  } else if (st===1) change({playing:true,t}); // play was tapped just after a pause, while we were still settling
+  else if (st===2 && Math.abs(off)>1) change({t}); // moved the seek bar while paused
 },1500);
 
 /* ---- Big screen, floating video, chat ---- */
@@ -709,6 +726,7 @@ $('ytUrl').oninput = drawPaste;
 $('addQ').onclick = async () => { if (!$('ytUrl').value.trim()) await pasteIn(); const v=videoId($('ytUrl').value); if (!v) return $('ytUrl').value.trim() && tell("That isn't a YouTube video link."); $('ytUrl').value=''; drawPaste(); queue(v); };
 const ytJump = d => { if (ytReady&&want.vid) change({t:Math.max(0,yt.getCurrentTime()+d)}); };
 $('yb').onclick = () => ytJump(-10); $('yf').onclick = () => ytJump(10);
+$('rate').onclick = () => { if (!ytReady||!want.vid) return toast('Pick a video first'); const L=[1,1.25,1.5,1.75,2,.75], n=L[(L.indexOf(want.rate)+1)%L.length]; change({rate:n,t:yt.getCurrentTime()}); };
 $('sync').onclick = () => { if (!live) return toast('They need to be here first'); ytJump(0); toast('Both back in step'); };
 
 /* Ready check */
