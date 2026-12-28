@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#2a0713">
+<meta name="theme-color" content="#391512">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Two Seats">
@@ -19,7 +19,8 @@ if (!IOS) { var l=document.createElement('link'); l.rel='manifest'; l.href='mani
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Young+Serif&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#2a0713;--panel:#451022;--velvet:#8e1735;--pink:#ffc2d1;--ink:#fff1f3;--dim:#e3b0bd;--tint:rgb(255 214 0/.07)} /* --tint: yellow over everything; .07 is 7% */
-body::after{content:"";position:fixed;inset:0;background:var(--tint);pointer-events:none;z-index:60}dialog{background-image:linear-gradient(var(--tint),var(--tint))}
+html{background:#391512}body{position:relative;min-height:100dvh}
+body::after{content:"";position:absolute;inset:0;background:var(--tint);pointer-events:none;z-index:60}dialog{background-image:linear-gradient(var(--tint),var(--tint))}
 /* the film and your faces keep their real colours */
 body:has(#room.big)::after{display:none}#room:not(.big) .stage:has(#empty[hidden]):has(#other[hidden]),#room:not(.big) .cam:not(:has(#wait:not([hidden]))){z-index:61}
 *{box-sizing:border-box;min-width:0}
@@ -70,6 +71,7 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
     <label>Your name<input id="name" maxlength="24" autocomplete="given-name" required></label>
     <label>Room ID<input id="roomIn" maxlength="700" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Empty makes a new one"><span class="small">Both of you type the same ID. Use 6 to 12 letters or numbers that others won't guess.</span></label>
     <button class="main" id="joinBtn">Turn on camera and enter</button>
+    <button type="button" id="trial">Trial mode: see every feature</button>
     <p id="lobbyNight" hidden></p>
     <p id="lobbyMsg" role="alert" hidden></p>
     <button type="button" id="install" hidden>Install as an app</button>
@@ -118,11 +120,18 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
 .lv.muted{font:600 12px/14px Figtree,sans-serif;color:var(--pink)}
 .veil{position:absolute;inset:0;display:grid;place-content:center;background:var(--panel);font-size:15px}
 #size{grid-column:1/-1;justify-self:center;display:flex;gap:4px}#size button{min-height:44px;padding:0 14px;font-size:14px}#size #smaller,#size #bigger{width:48px;padding:0;font-size:24px}
-.big #size{justify-self:end}.big #size #sizeReset{display:none}.big #size button{background:#451022aa}.big.calm #size{display:none}
+#room:not(.big) #size{display:none}
+.big #size{justify-self:end}.big #size button{background:#451022aa}.big.calm #size{display:none}
 #react{display:flex;gap:4px;margin-inline:14px;background:#1c040c;border-radius:14px;padding:4px}
 #react button{flex:1;padding:0;background:none;font-size:25px;min-height:46px}#react button:active{transform:scale(1.3)}
-.mic{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-size:14px;color:var(--dim)}
-#micBar{height:10px;border-radius:5px;background:#1c040c;overflow:hidden}#micBar i{display:block;height:100%;width:100%;background:var(--pink);transform:scaleX(0);transform-origin:left;transition:transform .1s linear}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.keys button{position:relative;overflow:hidden;flex-direction:column;gap:3px;padding:6px 0 5px;min-height:52px;font-size:11.5px;line-height:1.1;font-weight:600}
+.keys svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.keys span{white-space:nowrap;max-width:100%}
+@media(max-width:350px){.keys button{font-size:11px}.keys{gap:3px}}
+#micBar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#1c040c}#micBar i{display:block;height:100%;background:var(--pink);transform:scaleX(0);transform-origin:left;transition:transform .1s linear}.off #micBar{display:none}
 #hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:62}
 #hearts span{position:absolute;bottom:-90px;font-size:46px;line-height:1.1;display:grid;justify-items:center;animation:up 3.2s ease-out forwards}
 #hearts small{font:600 13px Figtree,sans-serif;background:#1c040cd0;border-radius:8px;padding:1px 8px}
@@ -139,6 +148,13 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
 .vid{grid-template-columns:104px 1fr;align-items:center}.vid img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#1c040c}.vid .row{grid-column:1/-1}
 .rate{display:flex;align-items:center;gap:0;font-size:14px;flex-wrap:wrap}.rate button{background:none;padding:0;width:38px;min-height:44px;font-size:21px;opacity:.3}.rate button.on{opacity:1}
 #toast{position:absolute;z-index:63;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));translate:-50% 0;background:var(--ink);color:#3b0818;border-radius:14px;padding:11px 16px;font-weight:600;width:max-content;max-width:min(90vw,460px);position:fixed;overflow-wrap:anywhere;text-align:center;pointer-events:none}
+#tour{position:fixed;z-index:65;left:50%;translate:-50% 0;bottom:calc(10px + env(safe-area-inset-bottom));width:min(94vw,460px);background:var(--ink);color:#3b0818;border-radius:18px;padding:12px 14px;box-shadow:0 8px 30px #0009}
+.th{display:flex;justify-content:space-between;gap:10px;font-size:17px}.th span{font-size:14px}#tour p{font-size:15px;line-height:1.4;margin:4px 0 10px}
+.tb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#tour button{min-height:44px;padding:0 4px;font-size:14px;background:#f3d3da;color:#3b0818}#tour #tourNext{background:var(--velvet);color:#fff}
+.lit{outline:3px solid #ffd84d!important;outline-offset:3px;border-radius:14px}
+.touring #toast{bottom:calc(200px + env(safe-area-inset-bottom))}#room.touring:not(.big){padding-bottom:230px}
+.touring.big #mini{bottom:calc(205px + env(safe-area-inset-bottom))}
+@media(max-height:480px){.touring.big #mini{left:72px;translate:none;bottom:10px;width:calc(52vw - 100px)}#tour{left:auto;right:10px;translate:none;width:min(48vw,400px);bottom:8px;padding:9px 11px}#tour p{margin:2px 0 7px;font-size:14px}}
 dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;padding:24px;width:min(92vw,420px)}dialog::backdrop{background:#120207cc}dialog h2{font-size:28px;margin-bottom:12px}dialog p{margin-bottom:16px}dialog{max-height:88dvh;overflow:auto}dialog button{width:100%;margin-top:8px}dialog img{width:100%;border-radius:12px;display:block}
 #dots{display:none}
 #snap{position:fixed;inset:0;z-index:64;display:grid;place-content:center;font:800 150px/1 Figtree,sans-serif;pointer-events:none;text-shadow:0 4px 30px #120207}
@@ -183,6 +199,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
   <div id="toast" role="status" hidden></div><div id="snap" hidden></div>
   <dialog id="dlg"><h2 id="dlgT"></h2><div id="dlgB"></div><button class="main" id="dlgOk">Close</button></dialog>
   <div id="mini"><div id="grip" title="Drag to move. Double-tap to put it back."><button type="button" id="miniNew" hidden>New message</button></div><div id="miniLog" aria-hidden="true"></div><form id="miniForm"><input id="miniIn" aria-label="Message" placeholder="Message" maxlength="500" autocomplete="off" enterkeyhint="send"><button>Send</button><button type="button" id="miniHide">Hide</button></form></div><button id="miniShow">Chat</button>
+  <div id="tour" role="region" aria-label="Feature tour" hidden><div class="th"><b id="tourT"></b><span id="tourN"></span></div><p id="tourP"></p><div class="tb"><button id="tourX">Hide</button><button id="tourBack">Back</button><button id="tourTry">Show me</button><button class="main" id="tourNext">Next</button></div></div>
   <button id="dots" aria-label="Show or hide controls">•••</button>
   <button id="exitBig">Exit big screen</button>
   <div class="grid">
@@ -197,11 +214,8 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
         <div class="tabs"><button id="tabYt" aria-pressed="true">YouTube</button><button id="tabOther" aria-pressed="false">Netflix and others</button></div>
         <div class="pane" id="paneYt">
           <form class="inline" id="ytForm"><input id="ytUrl" aria-label="YouTube link" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button class="main" id="ytGo">Paste</button></form>
-          <p class="hint">Play, pause or skip and it happens on both screens. <a href="https://www.youtube.com" target="_blank" rel="noopener">Find a video on YouTube</a></p>
-          <button data-surprise>Surprise me with a video</button>
-          <div class="row"><button id="addQ">Add to Up next</button><button id="readyYt">Ready?</button></div>
-          <div class="row"><button id="yb">Back 10s</button><button id="yf">Forward 10s</button><button id="sync">Sync now</button><button id="rate">Speed 1x</button></div>
-          <button id="bigYt">Big screen with our faces</button>
+          <p class="hint">Plays on both screens. <a href="https://www.youtube.com" target="_blank" rel="noopener">Find a video on YouTube</a></p>
+          <div class="keys"><button data-surprise aria-label="Surprise me with a video" data-i="spark"><span>Random</span></button><button id="addQ" aria-label="Add a copied link to Up next" data-i="add"><span>Queue</span></button><button id="readyYt" data-i="check"><span>Ready?</span></button><button id="yb" aria-label="Back 10 seconds" data-i="back"><span>Back 10</span></button><button id="yf" aria-label="Forward 10 seconds" data-i="fwd"><span>Skip 10</span></button><button id="rate" aria-label="Playback speed" data-i="speed"><span>1x</span></button><button id="sync" aria-label="Sync both screens now" data-i="sync"><span>Sync</span></button></div>
         </div>
         <div class="pane" id="paneOther" hidden>
           <div class="row"><button class="main" id="go">Count us in: 3, 2, 1</button><button id="readyOther">Ready?</button></div>
@@ -215,13 +229,13 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
     <div class="cams">
       <div class="cam"><video id="them" autoplay playsinline></video><p class="veil" id="themOff" hidden>Camera off</p><b id="themName" hidden><span></span><i class="lv"></i></b><div id="wait"><b id="code"></b><span id="waitText">Waiting for your person</span><button class="main" id="invite2">Send link</button><button id="fix">Fix connection</button></div></div>
       <div class="cam"><video id="me" class="mirror" autoplay playsinline muted></video><p class="veil" id="meOff" hidden>Camera off</p><b id="meName"><span>You</span><i class="lv"></i></b></div>
-      <div id="size" role="group" aria-label="Size of your videos"><button id="smaller" aria-label="Smaller videos">−</button><button id="sizeReset">Video size</button><button id="bigger" aria-label="Bigger videos">+</button></div>
+      <div id="size" role="group" aria-label="Size of your videos"><button id="smaller" aria-label="Smaller videos">−</button><button id="bigger" aria-label="Bigger videos">+</button></div>
     </div>
     <div id="react" role="group" aria-label="Send a reaction"></div>
     <div class="side">
-      <div class="mic"><span id="micText">Your mic</span><div id="micBar"><i></i></div></div>
-      <div class="row"><button id="mic">Mute</button><button id="cam">Camera off</button><button id="brb">Be right back</button><button id="more" aria-expanded="false">More</button></div>
-      <div class="row" id="moreRow" hidden><button id="flip">Flip camera</button><button id="pip">Float their video</button><button id="photo">Take a photo</button><button id="saver">Data saver</button><button id="fix2">Fix connection</button><button id="help">How it works</button></div>
+      <span id="micText" class="sr">Your mic</span>
+      <div class="keys"><button id="mic" data-i="mic"><i id="micBar"><i></i></i><span>Mute</span></button><button id="cam" aria-label="Turn camera on or off" data-i="cam"><span>Camera</span></button><button id="brb" aria-label="Be right back" data-i="away"><span>Away</span></button><button id="small2" aria-label="Smaller videos" data-i="minus"><span>Smaller</span></button><button id="big2" aria-label="Bigger videos" data-i="plus"><span>Bigger</span></button><button id="bigYt" aria-label="Big screen with our faces" data-i="full"><span>Full</span></button><button id="more" aria-expanded="false" data-i="dots"><span>More</span></button></div>
+      <div class="row" id="moreRow" hidden><button id="sizeReset">Normal video size</button><button id="flip">Flip camera</button><button id="pip">Float their video</button><button id="photo">Take a photo</button><button id="saver">Data saver</button><button id="fix2">Fix connection</button><button id="help">How it works</button></div>
       <div class="nav"><button data-tab="chat" aria-pressed="true">Chat</button><button data-tab="foryou" aria-pressed="false">For you</button><button data-tab="next" aria-pressed="false">Up next</button><button data-tab="us" aria-pressed="false">Us</button></div>
       <div class="tab" id="t-chat">
         <div id="log" role="log" aria-label="Chat"></div>
@@ -250,11 +264,13 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 2.5;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 2.6;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
 const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+// Compact buttons hold an icon and a word: change only the word
+const label = (id,t) => { const b=$(id); (b.querySelector('span')||b).textContent = t; };
 const load = src => new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const show = (id,on) => { $(id).hidden = !on; };
 
@@ -313,8 +329,8 @@ async function swapTrack(kind, constraints){
   return true;
 }
 function drawToggles(){
-  $('mic').textContent = micOn?'Mute':'Unmute'; $('mic').className = micOn?'':'off';
-  $('cam').textContent = camOn?'Camera off':'Camera on'; $('cam').className = camOn?'':'off';
+  label('mic',micOn?'Mute':'Unmute'); $('mic').className = micOn?'':'off';
+  label('cam',camOn?'Camera':'Cam off'); $('cam').className = camOn?'':'off';
   show('meOff',!camOn); send({k:'av',mic:micOn,cam:camOn});
 }
 $('mic').onclick = () => { micOn=!micOn; stream.getAudioTracks().forEach(t=>t.enabled=micOn); drawToggles(); };
@@ -328,10 +344,10 @@ $('flip').onclick = async () => {
 /* ---- Connection ----
    Both phones join one room, publish their camera, and watch the other's. The room ID also
    scrambles the introduction messages. Only two people are let in. */
-let net, mySid = '', role = 'a', live = false, partner = null, lastHeard = 0, rtt = 100, relayOnly = false, foundAt = 0, fullUntil = 0;
+let trial = false, net, mySid = '', role = 'a', live = false, partner = null, lastHeard = 0, rtt = 100, relayOnly = false, foundAt = 0, fullUntil = 0;
 let known = new Map(), asked = new Map(), media = new Map(), early = new Map();   // stream -> connection id, stream -> when asked, connection id -> their picture and sound
 const setStatus = t => $('status').textContent = t;
-const send = m => { if (live && partner) net?.sendData(m,{uuid:partner.uuid}); };
+const send = m => { if (trial) return demo(m); if (live && partner) net?.sendData(m,{uuid:partner.uuid}); };
 const TAB = (()=>{ let t; try { t=sessionStorage.getItem('ts-tab'); } catch {} if (!/^[a-z0-9]{8}$/.test(t||'')) { t=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>(n%36).toString(36)).join(''); try { sessionStorage.setItem('ts-tab',t); } catch {} } return t; })();
 const isOurs = sid => /^ts[a-z0-9]{14}$/.test(sid||''), tabOf = sid => sid.slice(2,10);
 const senders = () => net ? [...net.connections.values()].flatMap(c=>c.publisher?.pc?.getSenders?.()||[]) : [];
@@ -532,7 +548,7 @@ function applyYt(){
 let seen1 = null, late = 0;
 const note = t => { seen1 = {t,at:now()}; };
 const skipped = t => !!seen1 && (t<seen1.t-1 || t>seen1.t+(now()-seen1.at)/1000*speed()+2);
-function setRate(){ if (yt.getPlaybackRate && yt.getPlaybackRate()!==want.rate) { quiet = Math.max(quiet,now()+1200); yt.setPlaybackRate(want.rate); } $('rate').textContent = 'Speed '+want.rate+'x'; }
+function setRate(){ if (yt.getPlaybackRate && yt.getPlaybackRate()!==want.rate) { quiet = Math.max(quiet,now()+1200); yt.setPlaybackRate(want.rate); } label('rate',want.rate+'x'); }
 function onYt(e){
   if (want.mode!=='yt' || !want.vid) return;
   if (e.data===1) show('nudge',false);
@@ -664,12 +680,17 @@ setInterval(()=>{
 },100);
 addEventListener('pointerdown',()=>{ if (audioCtx && audioCtx.state!=='running') audioCtx.resume?.(); });
 async function invite(){
+  if (trial) return tell('This is the trial. Tap Leave, then enter your real room to invite them.');
   const url = location.href;
   if (navigator.share) { try { await navigator.share({title:'Movie night',text:`Join me for movie night. Room ID: ${roomCode()}`,url}); return; } catch(e) { if (e.name==='AbortError') return; } }
   try { await navigator.clipboard.writeText(url); say('Room link copied. Send it to them.'); } catch { say('Send them this link: '+url); }
 }
 $('invite').onclick = $('invite2').onclick = invite;
 
+
+/* ---- Icons for the compact buttons ---- */
+const ICON = {spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v4M17 18h4"/>',add:'<path d="M4 6h11M4 11h11M4 16h6M17 13v7M13.500 16.500h7"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',back:'<path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/>',fwd:'<path d="M13 6l7 6-7 6zM4 6l7 6-7 6z"/>',speed:'<path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/>',sync:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',cam:'<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-4v10l-6-4z"/>',away:'<path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1a2.500 2.500 0 0 1 0 5h-1M9 3v3M13 3v3"/>',minus:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 12h6"/>',plus:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 12h6M12 9v6"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>'};
+document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[b.dataset.i]}</svg>`));
 
 /* ---- Small helpers ---- */
 const el = (tag,props={},...kids) => { const e=Object.assign(document.createElement(tag),props); e.append(...kids); return e; };
@@ -683,10 +704,11 @@ const badge = t => { const b=document.querySelector(`[data-tab=${t}]`); if (b.ge
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-tab]').forEach(x=>{ x.setAttribute('aria-pressed',x===b); show('t-'+x.dataset.tab,x===b); if (x===b) x.classList.remove('new'); if (x===b&&x.dataset.tab==='chat') $('log').scrollTop=1e6; }));
 function guide(){ store.set('ts-guide','1'); popup('Quick guide',[el('p',{textContent:'1. In YouTube tap Share, Copy link, then tap Paste here. It plays for both of you.'}),el('p',{textContent:'2. Either of you can pause or skip. It happens on both phones.'}),el('p',{textContent:'3. Double-tap their face to send a heart. Look in For you when you need an idea.'})],'Got it'); }
 $('help').onclick = guide;
-$('more').onclick = () => { const o=$('moreRow').hidden; show('moreRow',o); $('more').setAttribute('aria-expanded',o); $('more').textContent=o?'Less':'More'; };
+$('more').onclick = () => { const o=$('moreRow').hidden; show('moreRow',o); $('more').setAttribute('aria-expanded',o); label('more',o?'Less':'More'); };
 
 /* ---- Fix connection ---- */
 async function fix(){
+  if (trial) return popup('Fix connection',el('p',{textContent:'In a real room this shows which step is stuck if you can\'t see each other.'}));
   const how = el('p',{textContent:'Checking'}), step=t=>el('p',{textContent:t});
   popup('Fix connection',[step(`1. Both phones must show the same room ID. Yours is ${roomCode()}.`),step(`2. Both phones must show Version ${VERSION} on the first screen. If not, close the page and open it again.`),step('3. Turn off any VPN, and keep this page open on both phones.'),how,
     el('button',{textContent:'Try again now',onclick:()=>{ $('dlg').close(); if (!live) { relayOnly=false; sit(); } }}),el('button',{textContent:'Type a different room ID',onclick:()=>location.reload()})]);
@@ -734,7 +756,7 @@ $('sync').onclick = () => { if (!live) return toast('They need to be here first'
 
 /* Ready check */
 const ready = {me:false,them:false};
-function drawReady(){ for (const b of ['readyYt','readyOther']) { $(b).textContent = ready.me?'Waiting for '+theirName : ready.them?theirName+' is ready. Tap!' : 'Ready?'; $(b).className = ready.me||ready.them?'main':''; } }
+function drawReady(){ label('readyYt',ready.me?'Waiting':ready.them?'Tap now':'Ready?'); $('readyOther').textContent = ready.me?'Waiting for '+theirName : ready.them?theirName+' is ready. Tap!' : 'Ready?'; for (const b of ['readyYt','readyOther']) { $(b).className = ready.me||ready.them?'main':''; } }
 function checkReady(){ drawReady(); if (!ready.me||!ready.them) return; ready.me=ready.them=false; drawReady(); toast('Both ready. Starting!'); if (role==='a') { want.mode==='yt' ? change({playing:true}) : !want.playing && $('go').onclick(); } }
 $('readyYt').onclick = $('readyOther').onclick = () => {
   if (!live) return toast('They need to be here first'); if (want.mode==='yt'&&!want.vid) return toast('Pick a video first');
@@ -744,7 +766,7 @@ $('readyYt').onclick = $('readyOther').onclick = () => {
 /* Be right back */
 let away=false, was;
 $('brb').onclick = () => {
-  away=!away; $('brb').textContent=away?"I'm back":'Be right back'; $('brb').className=away?'off':'';
+  away=!away; label('brb',away?"I'm back":'Away'); $('brb').className=away?'off':'';
   if (away) { was=[micOn,camOn]; if (want.playing) change({playing:false}); micOn=camOn=false; } else [micOn,camOn]=was;
   stream.getAudioTracks().forEach(t=>t.enabled=micOn); stream.getVideoTracks().forEach(t=>t.enabled=camOn); drawToggles(); send({k:'brb',on:away});
 };
@@ -825,7 +847,7 @@ function drawUs(){
 /* Surprise me: short films checked to be playable here. Skips ones you have had already. */
 const SURPRISE = [['aqz-KE-bpKQ','Big Buck Bunny'],['eRsGyueVLvQ','Sintel'],['R6MlUcmOul8','Tears of Steel'],['WhWc3b3KhnY','Spring'],['_cMxraX_5RE','Sprite Fright'],['UXqq0ZvbOnk','Charge'],['Y-rmzh0PI3c','Cosmos Laundromat'],['mN0zPOpADL4','Agent 327'],['PVGeM40dABA','Coffee Run'],['kNw8V_Fkw28','Hair Love'],['WjqiU5FgsYc','The Present'],['2REkk9SCRn0','In a Heartbeat'],['SkVqJ1SGeL0','Caminandes: Llamigos'],['u9lj-c29dxI','Wing It!'],['PDHIyrfMl_U','Alike'],['Ff82XtV78xo','Ahalya'],['R-Sk7fQGIjE','Juice']];
 let had = new Set((store.get('ts-had')||'').split(',')), mine = '', tries = 0;
-const markHad = v => { had.add(v); store.set('ts-had',[...had].join(',')); };
+const markHad = v => { had.add(v); if (!trial) store.set('ts-had',[...had].join(',')); };
 function surprise(again){
   tries = again===true ? tries+1 : 0;
   let L = SURPRISE.filter(([v])=>v!==want.vid && !had.has(v) && !(us['h:'+v]&&!us['h:'+v].del));
@@ -850,6 +872,66 @@ function extra(m){
   if (m.k==='pick' && RECS[m.i|0]) pickCard(m.i|0);
 }
 
+/* ---- Trial: every feature with a pretend friend. Nothing is sent anywhere, and nothing touches the real room. ---- */
+const REPLIES = ['Haha, yes!','This part is so good','Wait, who is that?','I love this one','Snack break soon?'];
+let replyAt = 0;
+function demo(m){
+  const say2 = (x,ms=900) => setTimeout(()=>hear(x),ms);
+  if (m.k==='chat') say2({k:'chat',t:REPLIES[replyAt++%REPLIES.length]},1400);
+  if (m.k==='react') say2({k:'react',e:m.e},900);
+  if (m.k==='ready' && m.on) say2({k:'ready',on:true},1800);
+}
+function friend(){ // a drawn face, blinking and talking now and then
+  const c=el('canvas',{width:480,height:360}), g=c.getContext('2d'); let n=0;
+  const out=audioCtx.createMediaStreamDestination(), osc=audioCtx.createOscillator(), vol=audioCtx.createGain(); osc.frequency.value=180; vol.gain.value=0; osc.connect(vol).connect(out); osc.start();
+  const disc=(x,y,a,b,f)=>{ g.fillStyle=f; g.beginPath(); g.ellipse(x,y,a,b,0,0,7); g.fill(); };
+  setInterval(()=>{
+    n++; const talk=n%70<24, bob=Math.sin(n/14)*5; vol.gain.value = talk?.12+.1*Math.sin(n):0;
+    g.fillStyle='#d9a441'; g.fillRect(0,0,480,360); disc(240,390,150,110,'#3f6f73'); disc(240,170+bob,104,122,'#2b1710'); disc(240,190+bob,82,96,'#e3a57c');
+    g.fillStyle='#2b1710'; g.beginPath(); g.ellipse(240,132+bob,92,46,0,Math.PI,0); g.fill();
+    const blink=n%55<3; for (const x of [210,270]) disc(x,185+bob,8,blink?1.5:10,'#2b1710');
+    disc(240,232+bob,24,talk?6+7*Math.abs(Math.sin(n/2)):5,'#8e1735');
+  },66);
+  return new MediaStream([...c.captureStream(15).getVideoTracks(),...out.stream.getAudioTracks()]);
+}
+function startTrial(){
+  theirName='Demo friend'; $('themName').firstChild.textContent=theirName; $('them').muted=true; // seen, not heard
+  live=true; role='a'; partner={sid:'demo',uuid:'demo'}; media.set('demo',friend()); picture(); setStatus('Trial'); lastHeard=now();
+  const t=Date.now(), by='demo', who=theirName, add=(id,x)=>us[id]=clean({u:t,at:t,...x});
+  add('q:WhWc3b3KhnY',{k:'q',vid:'WhWc3b3KhnY',t:'Spring',who}); add('w:demo:Klaus',{k:'w',t:'Klaus',by,who}); add('h:sintel',{k:'h',t:'Sintel'}); add('r:demo:h:sintel',{k:'r',of:'h:sintel',n:4,by,who}); add('night',{k:'n',at:t+2*864e5+36e5,who}); drawUs(); drawReady();
+  if (IOS) $('pip').hidden=false; tour(0);
+}
+const press = id => $(id).click(), tabTo = t => document.querySelector(`[data-tab=${t}]`).click();
+const TOUR = [
+  ['.cams','You and them','Your live videos. The bars show who is talking. Double-tap their face to send a heart.',()=>{ float('❤️','You'); send({k:'react',e:'❤️'}); }],
+  ['#small2,#big2','Video size','Make both faces smaller or bigger, or pinch them with two fingers.',()=>{ press('small2'); setTimeout(()=>press('small2'),700); setTimeout(()=>press('sizeReset'),2200); }],
+  ['#ytForm','Play from YouTube','Copy a link in YouTube, then tap Paste. It opens on both phones.',()=>watch('aqz-KE-bpKQ')],
+  ['.keys [data-surprise]','Random','Picks a short film and plays it for you both.',()=>surprise()],
+  ['#yb,#yf,#rate,#sync','Skip, speed and sync','Jump 10 seconds, change the speed, or bring both screens back in step.',()=>want.vid?press('rate'):surprise()],
+  ['#readyYt','Ready?','Pauses the video until you have both tapped it, then starts together.',()=>{ if (!want.vid) surprise(); setTimeout(()=>press('readyYt'),want.playing?0:1500); }],
+  ['#react','Reactions','Tap one and it floats up on both screens.',()=>document.querySelector('#react button:nth-child(2)').click()],
+  ['#mic,#cam,#brb','Mic, camera and Away','Away pauses the film and turns your mic and camera off until you are back.',()=>{ press('brb'); setTimeout(()=>away&&press('brb'),2500); }],
+  ['#bigYt','Full screen','The film fills the screen. Drag the chat by its white bar. The dots hide or show the buttons.',()=>press('bigYt')],
+  ['#moreRow','More','Flip camera, float their video, take a photo together, or save data.',()=>press('photo'),()=>{ if ($('moreRow').hidden) press('more'); }],
+  ['.nav','Chat','Type, or use the quick replies below it.',()=>{ $('chatIn').value='Hi! Can you see me?'; $('chatForm').requestSubmit(); },()=>tabTo('chat')],
+  ['.nav','For you','Films by mood. When you both like one, it shows under Both like.',()=>press('pick'),()=>tabTo('foryou')],
+  ['.nav','Up next','Videos you queue here play one after another.',()=>queue('PVGeM40dABA'),()=>tabTo('next')],
+  ['.nav','Us','Countdown to your next movie night, question cards, and what you have watched and rated.',()=>press('askQ'),()=>tabTo('us')],
+  ['.tabs','Netflix and others','You each play it in your own app. This counts you in and keeps a shared clock.',()=>{ if (want.mode!=='other') press('tabOther'); if (!want.playing) press('go'); }],
+  ['#leave','That is everything','Tap Finish to leave the trial, then enter your real room together.',null]];
+let step = 0;
+function tour(n){
+  step=n; const [sel,t,p,run,before]=TOUR[n]; $('room').classList.add('touring'); show('tour',true);
+  if (inBig()) $('exitBig').onclick(); if (sel!=='.tabs' && want.mode==='other') press('tabYt'); if (sel!=='#moreRow' && !$('moreRow').hidden) press('more'); before?.();
+  document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit')); const on=[...document.querySelectorAll(sel)]; on.forEach(x=>x.classList.add('lit'));
+  $('tourT').textContent=t; $('tourP').textContent=p; $('tourN').textContent=`${n+1} of ${TOUR.length}`; $('tourBack').disabled=!n; $('tourTry').disabled=!run; $('tourNext').textContent=n===TOUR.length-1?'Finish':'Next';
+  setTimeout(()=>on[0]?.scrollIntoView({block:n?'center':'nearest',behavior:'smooth'}),60);
+}
+$('tourNext').onclick = () => step===TOUR.length-1 ? press('leave') : tour(step+1);
+$('tourBack').onclick = () => tour(Math.max(0,step-1));
+$('tourTry').onclick = () => { $('tourTry').blur(); TOUR[step][3]?.(); };
+$('tourX').onclick = () => { show('tour',false); $('room').classList.remove('touring'); document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit')); toast('Look around freely. Tap Leave when done.'); };
+
 /* Size of the two faces, kept apart for the normal page (share of the space there) and big screen
    (share of the screen's short side, so turning the phone keeps the same size). */
 const cams = document.querySelector('.cams'), sizes = {page:null,big:null};
@@ -870,7 +952,7 @@ function sizeFaces(){
 const faceNow = () => $('me').parentElement.getBoundingClientRect().width;
 function setFace(w){ const z=space(); sizes[z.k]=hold(w,z.min,z.max)/z.unit; sizeFaces(); }
 const keepSize = () => store.set('ts-size',JSON.stringify(sizes));
-for (const [id,by] of [['smaller',1/1.25],['bigger',1.25]]) $(id).onclick = () => { if (!live && !inBig()) return toast('This works once they have joined'); setFace(faceNow()*by); keepSize(); if (inBig()) calmSoon(); };
+for (const [id,by] of [['smaller',1/1.25],['bigger',1.25],['small2',1/1.25],['big2',1.25]]) $(id).onclick = () => { if (!live && !inBig()) return toast('This works once they have joined'); setFace(faceNow()*by); keepSize(); if (inBig()) calmSoon(); };
 $('sizeReset').onclick = () => { sizes[space().k]=null; sizeFaces(); keepSize(); };
 { // pinch with two fingers on the faces
   let from=null; const far=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
@@ -932,24 +1014,26 @@ addEventListener('pageshow',e=>{ if (e.persisted) location.reload(); });
 addEventListener('hashchange',()=>location.reload());
 
 /* ---- Enter ---- */
-$('joinForm').onsubmit = async e => {
-  e.preventDefault(); show('lobbyMsg',false);
-  if (!/^https?:$/.test(location.protocol) || !window.isSecureContext || !navigator.mediaDevices) return lobbyError('Cameras only work when this page is online at an https:// address. Put the file on a web host, then open that link in Chrome or Safari.');
+$('joinForm').onsubmit = e => { e.preventDefault(); enter(); };
+$('trial').onclick = () => { if ($('joinBtn').disabled) return; trial = true; enter(); };
+async function enter(){
+  show('lobbyMsg',false);
+  if (!/^https?:$/.test(location.protocol) || !window.isSecureContext || !navigator.mediaDevices) return trial=false, lobbyError('Cameras only work when this page is online at an https:// address. Put the file on a web host, then open that link in Chrome or Safari.');
   const typed = $('roomIn').value.trim();
-  if (typed && !typedRoom(typed)) return lobbyError('A room ID needs 6 to 12 letters or numbers, with no symbols.');
-  room = typed ? typedRoom(typed) : '';
-  myName = $('name').value.trim() || 'Me'; store.set('ts-name',myName);
-  $('joinBtn').disabled = true; $('joinBtn').textContent = 'Opening the doors';
+  if (!trial && typed && !typedRoom(typed)) return lobbyError('A room ID needs 6 to 12 letters or numbers, with no symbols.');
+  room = trial ? 'trialroom' : typed ? typedRoom(typed) : '';
+  myName = $('name').value.trim() || 'Me'; if (!trial) store.set('ts-name',myName);
+  $('trial').disabled = $('joinBtn').disabled = true; $('joinBtn').textContent = 'Opening the doors';
   audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume?.();
-  try { if (!window.VDONinjaSDK) await load(KIT); }
-  catch { $('joinBtn').disabled=false; $('joinBtn').textContent='Turn on camera and enter'; return lobbyError('The call service did not load. Check your connection and try again.'); }
+  try { if (!trial && !window.VDONinjaSDK) await load(KIT); }
+  catch { $('trial').disabled=$('joinBtn').disabled=false; $('joinBtn').textContent='Turn on camera and enter'; return lobbyError('The call service did not load. Check your connection and try again.'); }
   await getMedia();
   if (!room) { room = [...crypto.getRandomValues(new Uint8Array(6))].map(n=>'abcdefghijkmnpqrstuvwxyz23456789'[n%32]).join(''); }
-  saveRoom();
+  if (trial) store.set('ts-us-trialroom','{}'); else saveRoom();
   $('meName').firstChild.textContent = myName+' (you)';
   loadUs(); show('lobby',false); show('room',true); scrollTo(0,0);
-  drawToggles(); draw(); awake(); say('Headphones stop the film echoing into the call.'); sit(); $('code').textContent='Room ID '+roomCode(); $('roomIn').value=roomCode(); setTimeout(playPending,6000); if (!store.get('ts-guide')) guide();
-};
+  drawToggles(); draw(); awake(); say('Headphones stop the film echoing into the call.'); if (trial) return startTrial(); sit(); $('code').textContent='Room ID '+roomCode(); $('roomIn').value=roomCode(); setTimeout(playPending,6000); if (!store.get('ts-guide')) guide();
+}
 }
 </script>
 </body>
