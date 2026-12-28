@@ -18,8 +18,8 @@ if (!IOS) { var l=document.createElement('link'); l.rel='manifest'; l.href='mani
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Young+Serif&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#2a0713;--panel:#451022;--velvet:#8e1735;--pink:#ffc2d1;--ink:#fff1f3;--dim:#e3b0bd;--tint:rgb(255 214 0/.07)} /* --tint: yellow over everything; .07 is 7% */
-html{background:#391512}body{position:relative;min-height:100dvh}
+:root{color-scheme:dark;--bg:#2a0713;--panel:#451022;--velvet:#8e1735;--pink:#ffc2d1;--ink:#fff1f3;--dim:#e3b0bd;--deep:#1c040c;--page:#391512;--tint:rgb(255 214 0/.07)} /* --tint: yellow over everything; .07 is 7% */
+html{background:var(--page)}body{position:relative;min-height:100dvh}
 body::after{content:"";position:absolute;inset:0;background:var(--tint);pointer-events:none;z-index:60}dialog{background-image:linear-gradient(var(--tint),var(--tint))}
 /* the film and your faces keep their real colours */
 body:has(#room.big)::after{display:none}#room:not(.big) .stage:has(#empty[hidden]):has(#other[hidden]),#room:not(.big) .cam:not(:has(#wait:not([hidden]))){z-index:61}
@@ -32,10 +32,10 @@ button,input,.btn{font:inherit;min-height:46px;border-radius:12px;border:0}
 button,.btn{background:var(--panel);color:var(--ink);padding:0 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 button.main{background:var(--pink);color:#3b0818}
 button:disabled{opacity:.5;cursor:default}
-input{background:#1c040c;color:var(--ink);padding:0 14px;width:100%;border:1px solid #7a3147}
+input{background:var(--deep);color:var(--ink);padding:0 14px;width:100%;border:1px solid #7a3147}
 input::placeholder{color:#c08f9d}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
+video{display:block;width:100%;height:100%;object-fit:cover;background:var(--deep)}
 .mirror{transform:scaleX(-1)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -82,6 +82,19 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
 </main>
 
 <style>
+/* Lights down: nearly dark, warm enough to read, a lamp glowing in each corner */
+:root.lamps{--bg:#0c0806;--page:#0c0806;--deep:#070403;--panel:#1d130d;--velvet:#3d1a10;--pink:#e8b06c;--ink:#ecd9bd;--dim:#b3936f;--tint:transparent}
+.lamps .off{background:#cda878;color:#241207}.lamps input{border-color:#4a3323}.lamps input::placeholder{color:#94785a}.lamps #lobby svg{filter:brightness(.4) sepia(.35)}.lamps .cam::after{border-color:#e8b06c}.lamps .big button{border-color:#4a3323}
+.lamps #empty,.lamps #other{background:#1a0d08}.lamps .stage,.lamps #room.big{background:#050302}.lamps #room.big #dots,.lamps #room.big #size button{background:#1d130dcc}.lamps #room.big #react{background:#07040399}.lamps #tour{background:#e2c79f}.lamps #toast{background:#e2c79f}.lamps #react button{filter:brightness(.85)}
+#lamps{display:none;pointer-events:none}.lamps #lamps{display:flex;justify-content:space-between;align-items:end;height:104px;padding:0 12px;position:relative;z-index:59}
+#lamps svg{width:78px;height:100px;overflow:visible}#lamps span{font:24px "Young Serif",Georgia,serif;align-self:center;color:var(--pink)}
+.lamps .bar h2{display:none}.lamps .bar #status{margin-right:auto;text-align:left}
+.lamps #room{position:relative}.lamps #room::before{content:"";position:absolute;inset:0 0 auto;height:min(560px,100%);pointer-events:none;z-index:58;mix-blend-mode:screen;background:radial-gradient(circle at 50px 46px,rgb(255 170 80/.42),rgb(255 140 50/.13) 130px,transparent 300px),radial-gradient(circle at calc(100% - 50px) 46px,rgb(255 170 80/.42),rgb(255 140 50/.13) 130px,transparent 300px);animation:ember 7s ease-in-out infinite}
+@keyframes ember{0%,100%{opacity:1}42%{opacity:.9}50%{opacity:.97}63%{opacity:.88}}
+.lamps #room.big{position:fixed}.lamps #room.big #lamps{position:absolute;left:0;right:0;bottom:0;z-index:11;padding:0 calc(8px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(8px + env(safe-area-inset-left))}.lamps #room.big #lamps span{display:none}
+.lamps #room.big::before{inset:auto 0 0;height:260px;z-index:10;background:radial-gradient(circle at 48px calc(100% - 62px),rgb(255 170 80/.34),rgb(255 140 50/.1) 100px,transparent 210px),radial-gradient(circle at calc(100% - 48px) calc(100% - 62px),rgb(255 170 80/.34),rgb(255 140 50/.1) 100px,transparent 210px)}
+#lamp1{width:44px;padding:0!important}#lamp1 svg,#lamp2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#size #lamp2{width:48px;padding:0}
+.lamps #lamp1,.lamps #lamp2{color:#ffc977}
 #room{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .bar{display:flex;align-items:center;gap:10px;padding:10px 14px}
 .bar h2{font-size:22px;margin-right:auto}
@@ -97,19 +110,19 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
 .cams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cam:has(#wait:not([hidden])),.cam:has(#wait:not([hidden]))+.cam{aspect-ratio:auto;min-height:190px}.cam{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--panel)}
 .cam b{position:absolute;left:8px;bottom:8px;background:#1c040cd0;border-radius:8px;padding:2px 9px;font-size:14px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#wait b{position:static;background:none;padding:0;display:block;white-space:normal;overflow-wrap:anywhere;max-width:100%}#wait button{min-height:40px;font-size:14px;padding:0 12px}#fix{background:#2a0713}.big #fix,.big #invite2{display:none}
+#wait b{position:static;background:none;padding:0;display:block;white-space:normal;overflow-wrap:anywhere;max-width:100%}#wait button{min-height:40px;font-size:14px;padding:0 12px}#fix{background:var(--bg)}.big #fix,.big #invite2{display:none}
 #wait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:8px;background:var(--panel);font-size:14px;line-height:1.3}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row>button{flex:1 1 auto}
 .off{background:#fff1f3;color:#7d1130}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#1c040c;border-radius:14px;padding:4px;margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--deep);border-radius:14px;padding:4px;margin-bottom:10px}
 .tabs button{background:none}.tabs button[aria-pressed=true]{background:var(--velvet)}
 .pane{display:grid;gap:10px}
 .inline{display:grid;grid-template-columns:1fr auto;gap:8px}
 .hint{font-size:14px;color:var(--dim)}
 .hint a{color:var(--pink)}
 .side{display:grid;gap:10px;align-content:start}
-#log{height:170px;overflow-y:auto;background:#1c040c;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+#log{height:170px;overflow-y:auto;background:var(--deep);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
 #log p{overflow-wrap:anywhere}#log p.sys{color:var(--dim);font-size:14px}#log b{color:var(--pink)}
 .chat{display:grid;grid-template-columns:1fr auto;gap:8px}
 .cam b{display:flex;align-items:center;gap:7px}.cam b span{overflow:hidden;text-overflow:ellipsis}
@@ -122,7 +135,7 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
 #size{grid-column:1/-1;justify-self:center;display:flex;gap:4px}#size button{min-height:44px;padding:0 14px;font-size:14px}#size #smaller,#size #bigger{width:48px;padding:0;font-size:24px}
 #room:not(.big) #size{display:none}
 .big #size{justify-self:end}.big #size button{background:#451022aa}.big.calm #size{display:none}
-#react{display:flex;gap:4px;margin-inline:14px;background:#1c040c;border-radius:14px;padding:4px}
+#react{display:flex;gap:4px;margin-inline:14px;background:var(--deep);border-radius:14px;padding:4px}
 #react button{flex:1;padding:0;background:none;font-size:25px;min-height:46px}#react button:active{transform:scale(1.3)}
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -131,21 +144,21 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
 .keys svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .keys span{white-space:nowrap;max-width:100%}
 @media(max-width:350px){.keys button{font-size:11px}.keys{gap:3px}}
-#micBar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#1c040c}#micBar i{display:block;height:100%;background:var(--pink);transform:scaleX(0);transform-origin:left;transition:transform .1s linear}.off #micBar{display:none}
+#micBar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--deep)}#micBar i{display:block;height:100%;background:var(--pink);transform:scaleX(0);transform-origin:left;transition:transform .1s linear}.off #micBar{display:none}
 #hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:62}
 #hearts span{position:absolute;bottom:-90px;font-size:46px;line-height:1.1;display:grid;justify-items:center;animation:up 3.2s ease-out forwards}
 #hearts small{font:600 13px Figtree,sans-serif;background:#1c040cd0;border-radius:8px;padding:1px 8px}
 @keyframes up{to{transform:translateY(-85vh) rotate(14deg);opacity:0}}
 .left{display:contents}.stage{order:1}.cams{order:2}#react{order:3}.watch{order:4}.side{order:5}
 .cam{touch-action:manipulation}
-.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#1c040c;border-radius:14px;padding:4px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--deep);border-radius:14px;padding:4px}
 .nav button{background:none;padding:0 4px;font-size:15px;position:relative}.nav button[aria-pressed=true]{background:var(--velvet)}
 .nav button.new::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--pink)}
 .tab{display:grid;gap:10px;align-content:start}.tab h3{margin:8px 0 0;font-size:17px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chips button{flex:none;min-height:44px;font-size:14px;padding:0 13px}.chips button[aria-pressed=true]{background:var(--pink);color:#3b0818}
 .card{background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:8px}.card p{overflow-wrap:anywhere}.card .d{font-size:14px;color:var(--dim)}
-.card .row button,.card .row a{flex:1 1 auto;min-height:44px;background:#2a0713;font-size:14px;padding:0 10px}.card .row .on{background:var(--pink);color:#3b0818}
-.vid{grid-template-columns:104px 1fr;align-items:center}.vid img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#1c040c}.vid .row{grid-column:1/-1}
+.card .row button,.card .row a{flex:1 1 auto;min-height:44px;background:var(--bg);font-size:14px;padding:0 10px}.card .row .on{background:var(--pink);color:#3b0818}
+.vid{grid-template-columns:104px 1fr;align-items:center}.vid img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--deep)}.vid .row{grid-column:1/-1}
 .rate{display:flex;align-items:center;gap:0;font-size:14px;flex-wrap:wrap}.rate button{background:none;padding:0;width:38px;min-height:44px;font-size:21px;opacity:.3}.rate button.on{opacity:1}
 #toast{position:absolute;z-index:63;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));translate:-50% 0;background:var(--ink);color:#3b0818;border-radius:14px;padding:11px 16px;font-weight:600;width:max-content;max-width:min(90vw,460px);position:fixed;overflow-wrap:anywhere;text-align:center;pointer-events:none}
 #tour{position:fixed;z-index:65;left:50%;translate:-50% 0;bottom:calc(10px + env(safe-area-inset-bottom));width:min(94vw,460px);background:var(--ink);color:#3b0818;border-radius:18px;padding:12px 14px;box-shadow:0 8px 30px #0009}
@@ -155,7 +168,7 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:#1c040c}
 .touring #toast{bottom:calc(200px + env(safe-area-inset-bottom))}#room.touring:not(.big){padding-bottom:230px}
 .touring.big #mini{bottom:calc(205px + env(safe-area-inset-bottom))}
 @media(max-height:480px){.touring.big #mini{left:72px;translate:none;bottom:10px;width:calc(52vw - 100px)}#tour{left:auto;right:10px;translate:none;width:min(48vw,400px);bottom:8px;padding:9px 11px}#tour p{margin:2px 0 7px;font-size:14px}}
-dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;padding:24px;width:min(92vw,420px)}dialog::backdrop{background:#120207cc}dialog h2{font-size:28px;margin-bottom:12px}dialog p{margin-bottom:16px}dialog{max-height:88dvh;overflow:auto}dialog button{width:100%;margin-top:8px}dialog img{width:100%;border-radius:12px;display:block}
+dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;padding:24px;width:min(92vw,420px)}dialog::backdrop{background:#120207cc}dialog h2{font-size:28px;margin-bottom:12px}dialog p{margin-bottom:16px}dialog{max-height:88dvh;overflow:auto}dialog .card{margin-bottom:10px}dialog .card p{margin:0}dialog .card button{margin:0;width:auto}dialog button{width:100%;margin-top:8px}dialog img{width:100%;border-radius:12px;display:block}
 #dots{display:none}
 #snap{position:fixed;inset:0;z-index:64;display:grid;place-content:center;font:800 150px/1 Figtree,sans-serif;pointer-events:none;text-shadow:0 4px 30px #120207}
 @media(min-width:900px){
@@ -194,7 +207,8 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 .big #exitBig{z-index:13!important;display:flex;position:absolute;left:calc(64px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:12}
 </style>
 <main id="room" hidden>
-  <div class="bar"><h2>Two Seats</h2><span id="status" role="status">Connecting</span><button id="invite">Invite</button><button id="leave" class="off">Leave</button></div>
+  <div id="lamps"><svg viewBox="0 0 78 100" aria-hidden="true"><ellipse cx="39" cy="96" rx="19" ry="4" fill="#5a3a22"/><path d="M36 52h6l2 42H34z" fill="#8a5a33"/><circle cx="39" cy="68" r="7" fill="#7a4c2a"/><path d="M22 8h34l16 44H6z" fill="#ffc06a"/><path d="M29 8h20l8 44H21z" fill="#ffdf9f"/><path d="M22 8h34M6 52h66" stroke="#b9783a" stroke-width="3" stroke-linecap="round"/></svg><span>Two Seats</span><svg viewBox="0 0 78 100" aria-hidden="true"><ellipse cx="39" cy="96" rx="19" ry="4" fill="#5a3a22"/><path d="M36 52h6l2 42H34z" fill="#8a5a33"/><circle cx="39" cy="68" r="7" fill="#7a4c2a"/><path d="M22 8h34l16 44H6z" fill="#ffc06a"/><path d="M29 8h20l8 44H21z" fill="#ffdf9f"/><path d="M22 8h34M6 52h66" stroke="#b9783a" stroke-width="3" stroke-linecap="round"/></svg></div>
+  <div class="bar"><h2>Two Seats</h2><span id="status" role="status">Connecting</span><button id="lamp1" data-i="lamp" aria-label="Lights down" aria-pressed="false"></button><button id="invite">Invite</button><button id="leave" class="off">Leave</button></div>
   <div id="hearts" aria-hidden="true"></div>
   <div id="toast" role="status" hidden></div><div id="snap" hidden></div>
   <dialog id="dlg"><h2 id="dlgT"></h2><div id="dlgB"></div><button class="main" id="dlgOk">Close</button></dialog>
@@ -229,7 +243,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
     <div class="cams">
       <div class="cam"><video id="them" autoplay playsinline></video><p class="veil" id="themOff" hidden>Camera off</p><b id="themName" hidden><span></span><i class="lv"></i></b><div id="wait"><b id="code"></b><span id="waitText">Waiting for your person</span><button class="main" id="invite2">Send link</button><button id="fix">Fix connection</button></div></div>
       <div class="cam"><video id="me" class="mirror" autoplay playsinline muted></video><p class="veil" id="meOff" hidden>Camera off</p><b id="meName"><span>You</span><i class="lv"></i></b></div>
-      <div id="size" role="group" aria-label="Size of your videos"><button id="smaller" aria-label="Smaller videos">−</button><button id="bigger" aria-label="Bigger videos">+</button></div>
+      <div id="size" role="group" aria-label="Size of your videos"><button id="smaller" aria-label="Smaller videos">−</button><button id="bigger" aria-label="Bigger videos">+</button><button id="lamp2" data-i="lamp" aria-label="Lights down" aria-pressed="false"></button></div>
     </div>
     <div id="react" role="group" aria-label="Send a reaction"></div>
     <div class="side">
@@ -243,7 +257,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
         <form class="chat" id="chatForm"><input id="chatIn" aria-label="Message" placeholder="Message" maxlength="500" autocomplete="off"><button>Send</button></form>
       </div>
       <div class="tab" id="t-foryou" hidden>
-        <button class="main" id="pick">Can't decide? Pick for us</button>
+        <button class="main" id="pick">Can't decide? Show us four</button>
         <div class="chips" id="moods"></div><div class="tab" id="recs"></div>
         <p class="hint">Netflix titles are Netflix originals. What's available can still change by country.</p>
       </div>
@@ -264,7 +278,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 2.6;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 2.7;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -440,7 +454,7 @@ setInterval(()=>{
 function hear(m){
   if (!m || typeof m!=='object') return;
   if (m.k==='ping') send({k:'pong',at:m.at});
-  if (m.k==='pong') { rtt = rtt*.6 + (now()-m.at)*.4; if (live) setStatus('Together, '+(rtt<180?'strong':rtt<450?'okay':'weak')+' signal'); }
+  if (m.k==='pong') { rtt = rtt*.6 + (now()-m.at)*.4; if (live) setStatus('Together, '+(rtt<180?'strong':rtt<450?'okay':'weak')); }
   if (m.k==='hi') { theirName = String(m.name||'Your person').slice(0,24); $('themName').firstChild.textContent = theirName; say(theirName+' is here'); if (m.s && (m.s.rev>want.rev || (m.s.rev===want.rev && role==='b'))) adopt(m.s); playPending(); send({k:'us',i:us}); chime(); }
   if (m.k==='state' && m.s && (m.s.rev>want.rev || (m.s.rev===want.rev && role==='b'))) { const old={...want}; adopt(m.s); announce(old,theirName); }
   if (m.k==='beat' && m.rev===want.rev && want.playing) { want.t = +m.t; want.at = now()-rtt/2; }
@@ -469,6 +483,7 @@ function change(patch){
 function announce(old,who){
   if (want.mode!==old.mode) return;
   if (want.rate!==old.rate) { say(`${who} set the speed to ${want.rate}x`); if (who!=='You') toast(`${who} set the speed to ${want.rate}x`); }
+  if (want.vid!==old.vid && $('dlg').dataset.k==='pick') $('dlg').close(); // one of you chose
   if (want.vid!==old.vid) say(who+' picked a new video');
   else if (want.playing!==old.playing) { if (who!=='You') toast(who+(want.playing?' pressed play':' paused')); say(who+(want.playing?' pressed play':' paused')); if (want.mode==='other' && !want.playing) beep(330,.35); }
 }
@@ -689,7 +704,7 @@ $('invite').onclick = $('invite2').onclick = invite;
 
 
 /* ---- Icons for the compact buttons ---- */
-const ICON = {spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v4M17 18h4"/>',add:'<path d="M4 6h11M4 11h11M4 16h6M17 13v7M13.500 16.500h7"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',back:'<path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/>',fwd:'<path d="M13 6l7 6-7 6zM4 6l7 6-7 6z"/>',speed:'<path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/>',sync:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',cam:'<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-4v10l-6-4z"/>',away:'<path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1a2.500 2.500 0 0 1 0 5h-1M9 3v3M13 3v3"/>',minus:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 12h6"/>',plus:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 12h6M12 9v6"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>'};
+const ICON = {lamp:'<path d="M8 4h8l4 9H4zM12 13v7M8 20h8"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v4M17 18h4"/>',add:'<path d="M4 6h11M4 11h11M4 16h6M17 13v7M13.500 16.500h7"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',back:'<path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/>',fwd:'<path d="M13 6l7 6-7 6zM4 6l7 6-7 6z"/>',speed:'<path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/>',sync:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',cam:'<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-4v10l-6-4z"/>',away:'<path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1a2.500 2.500 0 0 1 0 5h-1M9 3v3M13 3v3"/>',minus:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 12h6"/>',plus:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 12h6M12 9v6"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>'};
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[b.dataset.i]}</svg>`));
 
 /* ---- Small helpers ---- */
@@ -697,7 +712,7 @@ const el = (tag,props={},...kids) => { const e=Object.assign(document.createElem
 let toastT;
 function toast(t){ $('toast').textContent=t; show('toast',true); clearTimeout(toastT); toastT=setTimeout(()=>show('toast',false),3500); }
 function tell(t){ say(t); toast(t); }
-function popup(title,body,ok='Close'){ $('dlgT').textContent=title; $('dlgB').replaceChildren(...[].concat(body)); $('dlgOk').textContent=ok; if (!$('dlg').open) $('dlg').showModal(); }
+function popup(title,body,ok='Close'){ $('dlg').dataset.k=''; $('dlgT').textContent=title; $('dlgB').replaceChildren(...[].concat(body)); $('dlgOk').textContent=ok; if (!$('dlg').open) $('dlg').showModal(); }
 $('dlgOk').onclick = () => $('dlg').close();
 function chime(){ beep(660,.15); setTimeout(()=>beep(880,.25),140); }
 const badge = t => { const b=document.querySelector(`[data-tab=${t}]`); if (b.getAttribute('aria-pressed')!=='true') b.classList.add('new'); };
@@ -799,13 +814,17 @@ $('askQ').onclick = () => { const i=Math.random()*ASK.length|0; card(i); send({k
 
 /* For you: [title, mood, where, why] */
 const RECS = [
- ['Meenakshi Sundareshwar','Romance','n','Newlyweds learn to do long distance'],['Permanent Roommates','Romance','y','A TVF series about a long-distance couple deciding what comes next'],['Little Things','Romance','n','Everyday life of a Mumbai couple, in short episodes'],['Love per Square Foot','Romance','n','Two strangers fake a marriage to buy a Mumbai flat'],["To All the Boys I've Loved Before",'Romance','n','Her secret love letters get posted'],['Set It Up','Romance','n','Two tired assistants matchmake their bosses'],
- ['Always Be My Maybe','Comedy','n','Childhood friends meet again years later'],['Ludo','Comedy','n','Four wild stories collide in one Indian city'],['TVF Pitchers','Comedy','y','Four friends quit their jobs for a startup'],['Murder Mystery','Comedy','n','A couple on holiday become murder suspects'],
+ ['Meenakshi Sundareshwar','Romance','n','Newlyweds learn to do long distance'],['In a Heartbeat','Romance','y','A shy boy\u2019s heart runs after his crush. 4 minutes','2REkk9SCRn0'],['Garba Plan','Romance','y','TVF: the Permanent Roommates couple get ready for Navratri. 9 minutes','kj2uEmCLb-0'],['Little Things','Romance','n','Everyday life of a Mumbai couple, in short episodes'],['Love per Square Foot','Romance','n','Two strangers fake a marriage to buy a Mumbai flat'],["To All the Boys I've Loved Before",'Romance','n','Her secret love letters get posted'],['Set It Up','Romance','n','Two tired assistants matchmake their bosses'],
+ ['Always Be My Maybe','Comedy','n','Childhood friends meet again years later'],['Ludo','Comedy','n','Four wild stories collide in one Indian city'],['Agent 327','Comedy','y','A secret agent, a barber shop, a very bad haircut. 4 minutes','mN0zPOpADL4'],['Wing It!','Comedy','y','A cat and a dog build a spaceship from junk. 4 minutes','u9lj-c29dxI'],['Big Buck Bunny','Comedy','y','A gentle giant rabbit gets even with three bullies. 10 minutes','aqz-KE-bpKQ'],['Murder Mystery','Comedy','n','A couple on holiday become murder suspects'],
  ['Monica, O My Darling','Thriller','n','A darkly funny blackmail plot goes wrong'],['Raat Akeli Hai','Thriller','n','A policeman, a wedding night and a dead groom'],['Haseen Dillruba','Thriller','n','A wife is questioned over her husband\u2019s death'],['Glass Onion','Thriller','n','A detective, a private island and too many liars'],
- ['Ahalya short film','Short films','y','A policeman visits an old artist. About 15 minutes'],['Juice Neeraj Ghaywan short film','Short films','y','One hot kitchen, one quiet act of protest'],['Chutney short film','Short films','y','A small-town story with a sharp aftertaste'],['Interior Cafe Night short film','Short films','y','Old lovers meet again in a cafe'],
- ['Klaus','Animated','n','A lazy postman and a toymaker. Perfect for Christmas'],['The Mitchells vs. the Machines','Animated','n','One odd family against a robot uprising'],['Hair Love short film','Animated','y','A dad learns to do his daughter\u2019s hair. 7 minutes'],['Sprite Fright Blender','Animated','y','Funny forest horror from Blender Studio'],['Sintel Blender','Animated','y','A girl searches for her lost baby dragon']];
+ ['Ahalya short film','Short films','y','A policeman visits an old artist. About 15 minutes','Ff82XtV78xo'],['Juice Neeraj Ghaywan short film','Short films','y','One hot kitchen, one quiet act of protest','R-Sk7fQGIjE'],['The Present','Short films','y','A boy, a video game and a puppy in a box. 4 minutes','WjqiU5FgsYc'],['Alike','Short films','y','A father and son in a city losing its colour. 8 minutes','PDHIyrfMl_U'],['Cosmos Laundromat','Short films','y','A lonely sheep meets a strange salesman. 12 minutes','Y-rmzh0PI3c'],
+ ['Klaus','Animated','n','A lazy postman and a toymaker. Perfect for Christmas'],['The Mitchells vs. the Machines','Animated','n','One odd family against a robot uprising'],['Hair Love short film','Animated','y','A dad learns to do his daughter\u2019s hair. 7 minutes','kNw8V_Fkw28'],['Sprite Fright Blender','Animated','y','Funny forest horror from Blender Studio','_cMxraX_5RE'],['Sintel Blender','Animated','y','A girl searches for her lost baby dragon','eRsGyueVLvQ'],['Spring','Animated','y','A shepherd girl and her dog wake the seasons. 8 minutes','WhWc3b3KhnY'],['Coffee Run','Animated','y','A girl runs through her memories, fuelled by coffee. 3 minutes','PVGeM40dABA']];
 let mood='All', all=false;
 const link = (t,w) => w==='n' ? 'https://www.netflix.com/search?q='+encodeURIComponent(t) : 'https://www.youtube.com/results?search_query='+encodeURIComponent(t);
+const nice = t => t.replace(/ (Neeraj Ghaywan )?short film$| Blender$/,'');
+// YouTube titles play right here or give you the link. Netflix ones have to open in Netflix.
+async function copyLink(v,b){ const u='https://youtu.be/'+v; try { await navigator.clipboard.writeText(u); b.textContent='Copied'; setTimeout(()=>b.textContent='Copy link',2000); } catch { popup('Copy this link',el('input',{value:u,readOnly:true,onfocus(){this.select();}})); } }
+const openers = ([t,,w,,v]) => v ? [el('button',{textContent:'Play here',className:'on',onclick(){ if ($('dlg').open) $('dlg').close(); watch(v); scrollTo({top:0,behavior:'smooth'}); }}),el('button',{textContent:'Copy link',onclick(){copyLink(v,this);}})] : [el('a',{className:'btn',href:link(t,w),target:'_blank',rel:'noopener',textContent:'Open Netflix'})];
 const likes = t => list('w').filter(([,x])=>x.t===t).map(([,x])=>x);
 function drawRecs(){
   $('moods').replaceChildren(...['All','Both like',...new Set(RECS.map(x=>x[1]))].map(m=>{ const b=el('button',{textContent:m,onclick(){mood=m;all=false;drawRecs();}}); b.setAttribute('aria-pressed',m===mood); return b; }));
@@ -814,19 +833,26 @@ function drawRecs(){
   const seenT=new Set(list('h').map(([,x])=>x.t));
   let L=RECS.filter(x=>!seenT.has(x[0])); L = mood==='Both like'?L.filter(x=>likes(x[0]).length>1):mood==='All'?L.slice().sort((a,b)=>likes(b[0]).length-likes(a[0]).length||pts[b[1]]-pts[a[1]]):L.filter(x=>x[1]===mood);
   const more=!all&&L.length>8; if (more) L=L.slice(0,8);
-  $('recs').replaceChildren(...(L.length?L.map(([t,m,w,d])=>{
+  $('recs').replaceChildren(...(L.length?L.map(x=>{ const [t,,,d]=x;
     const l=likes(t), mine=l.some(x=>x.by===uid), theirs=l.find(x=>x.by!==uid), id='w:'+uid+':'+t;
-    const open=el('a',{className:'btn',href:link(t,w),target:'_blank',rel:'noopener',textContent:w==='n'?'Netflix':'YouTube'});
-    return el('div',{className:'card'},el('p',{},el('b',{textContent:t.replace(/ (Neeraj Ghaywan )?short film$| Blender$/,'')})),el('p',{className:'d',textContent:d}),...(theirs?[el('p',{className:'d',textContent:mine?'You both want this one':theirs.who+' wants this one'})]:[]),
-      el('div',{className:'row'},el('button',{textContent:mine?'Liked':'Like',className:mine?'on':'',onclick:()=>put(id,{k:'w',t,by:uid,who:myName,at:Date.now(),del:mine})}),open,el('button',{textContent:'Watched',onclick:()=>{ seen(t); }})));
+    return el('div',{className:'card'},el('p',{},el('b',{textContent:nice(t)})),el('p',{className:'d',textContent:d}),...(theirs?[el('p',{className:'d',textContent:mine?'You both want this one':theirs.who+' wants this one'})]:[]),
+      el('div',{className:'row'},el('button',{textContent:mine?'Liked':'Like',className:mine?'on':'',onclick:()=>put(id,{k:'w',t,by:uid,who:myName,at:Date.now(),del:mine})}),...openers(x),el('button',{textContent:'Watched',onclick:()=>{ seen(t); }})));
   }):[el('p',{className:'hint',textContent:'Nothing here yet. When you both tap Like on the same title, it shows up here.'})]));
   if (more) $('recs').append(el('button',{textContent:'Show more',onclick(){all=true;drawRecs();}}));
 }
-$('pick').onclick = () => {
-  const both=RECS.filter(x=>likes(x[0]).length>1), any=RECS.filter(x=>likes(x[0]).length), L=both.length?both:any.length?any:RECS, i=RECS.indexOf(L[Math.random()*L.length|0]);
-  pickCard(i); send({k:'pick',i});
-};
-function pickCard(i){ const [t,,w,d]=RECS[i]; popup("Tonight's pick",[el('p',{},el('b',{textContent:t})),el('p',{textContent:d}),el('a',{className:'btn',href:link(t,w),target:'_blank',rel:'noopener',textContent:w==='n'?'Find on Netflix':'Find on YouTube'})]); }
+/* Can't decide? Four choices, ones you like first, always some that play right here. The same four show on both phones. */
+const mix = a => { a=[...a]; for (let i=a.length-1;i>0;i--) { const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function assortment(){
+  const seenT=new Set(list('h').map(([,x])=>x.t)), L=mix(RECS.filter(x=>!seenT.has(x[0]))).sort((a,b)=>likes(b[0]).length-likes(a[0]).length);
+  const pool=L.length>3?L:mix(RECS); return mix([...pool.filter(x=>x[4]).slice(0,2),...pool.filter(x=>!x[4]).slice(0,2)]).map(x=>x[0]);
+}
+function pickCards(names){
+  const L=names.map(n=>RECS.find(x=>x[0]===n)).filter(Boolean).slice(0,4); if (!L.length) return;
+  popup('Pick one together',[...L.map(x=>el('div',{className:'card'},el('p',{},el('b',{textContent:nice(x[0])})),el('p',{className:'d',textContent:`${x[1]}. ${x[3]}`}),el('div',{className:'row'},...openers(x)))),el('button',{textContent:'Show four others',onclick:deal})]);
+  $('dlg').dataset.k='pick'; $('dlg').scrollTop=0;
+}
+function deal(){ const n=assortment(); pickCards(n); send({k:'pick',n}); }
+$('pick').onclick = deal;
 
 /* Us: date, history, ratings */
 function seen(t,vid=''){ put('h:'+(vid||t.toLowerCase()),{k:'h',t,vid,at:Date.now()}); if (!vid) toast('Added to Watched together'); }
@@ -862,6 +888,7 @@ document.querySelectorAll('[data-surprise]').forEach(b=>b.onclick=()=>surprise()
 /* Messages for the features above */
 function extra(m){
   if (m.k==='us') merge(m.i);
+  if (m.k==='lamps') { lamps(!!m.on); toast(theirName+(m.on?' turned the lights down':' turned the lights up')); }
   if (m.k==='bye') { lost(true); $('waitText').textContent=theirName+' left'; toast(theirName+' left'); }
   if (m.k==='ready') { ready.them=!!m.on; if (m.on&&!ready.me) toast(theirName+' is ready. Tap Ready when you are.'); checkReady(); }
   if (m.k==='brb') { $('themOff').textContent=m.on?theirName+' will be right back':'Camera off'; toast(theirName+(m.on?' will be right back':' is back')); }
@@ -869,7 +896,7 @@ function extra(m){
   if (m.k==='photo') { toast(theirName+' is taking a photo. Smile!'); photo(); }
   if (m.k==='sup' && SURPRISE[m.i|0]) { const [v,t]=SURPRISE[m.i|0]; mine=''; markHad(v); tell(theirName+' picked a surprise: '+t); }
   if (m.k==='ask' && ASK[m.i|0]) card(m.i|0);
-  if (m.k==='pick' && RECS[m.i|0]) pickCard(m.i|0);
+  if (m.k==='pick' && Array.isArray(m.n)) pickCards(m.n.slice(0,4).map(String));
 }
 
 /* ---- Trial: every feature with a pretend friend. Nothing is sent anywhere, and nothing touches the real room. ---- */
@@ -912,9 +939,10 @@ const TOUR = [
   ['#react','Reactions','Tap one and it floats up on both screens.',()=>document.querySelector('#react button:nth-child(2)').click()],
   ['#mic,#cam,#brb','Mic, camera and Away','Away pauses the film and turns your mic and camera off until you are back.',()=>{ press('brb'); setTimeout(()=>away&&press('brb'),2500); }],
   ['#bigYt','Full screen','The film fills the screen. Drag the chat by its white bar. The dots hide or show the buttons.',()=>press('bigYt')],
+  ['#lamp1','Lights down','The whole app goes dark and cosy with a lamp in each corner, on both phones. Tap again for lights up.',()=>press('lamp1')],
   ['#moreRow','More','Flip camera, float their video, take a photo together, or save data.',()=>press('photo'),()=>{ if ($('moreRow').hidden) press('more'); }],
   ['.nav','Chat','Type, or use the quick replies below it.',()=>{ $('chatIn').value='Hi! Can you see me?'; $('chatForm').requestSubmit(); },()=>tabTo('chat')],
-  ['.nav','For you','Films by mood. When you both like one, it shows under Both like.',()=>press('pick'),()=>tabTo('foryou')],
+  ['.nav','For you','Films by mood. Play here starts one straight away, and Copy link copies it. Show me deals four to choose from.',()=>press('pick'),()=>tabTo('foryou')],
   ['.nav','Up next','Videos you queue here play one after another.',()=>queue('PVGeM40dABA'),()=>tabTo('next')],
   ['.nav','Us','Countdown to your next movie night, question cards, and what you have watched and rated.',()=>press('askQ'),()=>tabTo('us')],
   ['.tabs','Netflix and others','You each play it in your own app. This counts you in and keeps a shared clock.',()=>{ if (want.mode!=='other') press('tabOther'); if (!want.playing) press('go'); }],
@@ -931,6 +959,16 @@ $('tourNext').onclick = () => step===TOUR.length-1 ? press('leave') : tour(step+
 $('tourBack').onclick = () => tour(Math.max(0,step-1));
 $('tourTry').onclick = () => { $('tourTry').blur(); TOUR[step][3]?.(); };
 $('tourX').onclick = () => { show('tour',false); $('room').classList.remove('touring'); document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit')); toast('Look around freely. Tap Leave when done.'); };
+
+/* Lights down, for both of you at once */
+function lamps(on){
+  document.documentElement.classList.toggle('lamps',on); document.querySelector('meta[name=theme-color]').content = on?'#0c0806':'#391512';
+  for (const b of ['lamp1','lamp2']) { $(b).setAttribute('aria-pressed',on); $(b).setAttribute('aria-label',on?'Lights up':'Lights down'); }
+  if (!trial) store.set('ts-lamps',on?'1':'');
+}
+const lit = () => document.documentElement.classList.contains('lamps');
+$('lamp1').onclick = $('lamp2').onclick = () => { lamps(!lit()); send({k:'lamps',on:lit()}); toast(lit()?'Lights down':'Lights up'); if (inBig()) calmSoon(); };
+if (store.get('ts-lamps')) lamps(true);
 
 /* Size of the two faces, kept apart for the normal page (share of the space there) and big screen
    (share of the screen's short side, so turning the phone keeps the same size). */
