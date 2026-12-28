@@ -70,6 +70,7 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:var(--dee
     <p id="lobbyText">See each other on camera and watch the same thing at the same moment.</p>
     <label>Your name<input id="name" maxlength="24" autocomplete="given-name" required></label>
     <label>Room ID<input id="roomIn" maxlength="700" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Empty makes a new one"><span class="small">Both of you type the same ID. Use 6 to 12 letters or numbers that others won't guess.</span></label>
+    <details id="pinBox"><summary>Add a PIN (optional)</summary><label>PIN<input id="pin" maxlength="12" inputmode="numeric" autocomplete="off" placeholder="Both of you type the same PIN"></label></details>
     <button class="main" id="joinBtn">Turn on camera and enter</button>
     <button type="button" id="trial">Trial mode: see every feature</button>
     <p id="lobbyNight" hidden></p>
@@ -89,10 +90,13 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:var(--dee
 #lamps{display:none;pointer-events:none}.lamps #lamps{display:flex;justify-content:space-between;align-items:end;height:104px;padding:0 12px;position:relative;z-index:59}
 #lamps svg{width:78px;height:100px;overflow:visible}#lamps span{font:24px "Young Serif",Georgia,serif;align-self:center;color:var(--pink)}
 .lamps .bar h2{display:none}.lamps .bar #status{margin-right:auto;text-align:left}
-.lamps #room{position:relative}.lamps #room::before{content:"";position:absolute;inset:0 0 auto;height:min(560px,100%);pointer-events:none;z-index:58;mix-blend-mode:screen;background:radial-gradient(circle at 50px 46px,rgb(255 170 80/.42),rgb(255 140 50/.13) 130px,transparent 300px),radial-gradient(circle at calc(100% - 50px) 46px,rgb(255 170 80/.42),rgb(255 140 50/.13) 130px,transparent 300px);animation:ember 7s ease-in-out infinite}
-@keyframes ember{0%,100%{opacity:1}42%{opacity:.9}50%{opacity:.97}63%{opacity:.88}}
+.lamps #room{position:relative}.lamps #room:not(.big){overflow-x:clip}
+.glow{display:none}.lamps .glow{display:block;position:absolute;top:-130px;width:380px;height:380px;pointer-events:none;z-index:58;opacity:.55;transition:opacity .35s linear;background:radial-gradient(circle,rgb(255 178 92/.62),rgb(255 145 60/.2) 38%,transparent 70%);will-change:opacity}
+#glowMe{left:-140px}#glowThem{right:-140px}
+#lamps svg{transition:filter 1s linear,opacity 1s linear}#lamps svg.out{filter:grayscale(.7) brightness(.32);opacity:.8}.lamps .glow.out{opacity:0!important;transition-duration:4s}
+.lamps .glow.flare{animation:flare 1.1s ease-out}@keyframes flare{0%{transform:scale(1)}25%{transform:scale(1.5)}100%{transform:scale(1)}}
 .lamps #room.big{position:fixed}.lamps #room.big #lamps{position:absolute;left:0;right:0;bottom:0;z-index:11;padding:0 calc(8px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(8px + env(safe-area-inset-left))}.lamps #room.big #lamps span{display:none}
-.lamps #room.big::before{inset:auto 0 0;height:260px;z-index:10;background:radial-gradient(circle at 48px calc(100% - 62px),rgb(255 170 80/.34),rgb(255 140 50/.1) 100px,transparent 210px),radial-gradient(circle at calc(100% - 48px) calc(100% - 62px),rgb(255 170 80/.34),rgb(255 140 50/.1) 100px,transparent 210px)}
+.lamps #room.big .glow{top:auto;bottom:-120px;z-index:10}
 #lamp1{width:44px;padding:0!important}#lamp1 svg,#lamp2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#size #lamp2{width:48px;padding:0}
 .lamps #lamp1,.lamps #lamp2{color:#ffc977}
 #room{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -151,8 +155,8 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:var(--dee
 @keyframes up{to{transform:translateY(-85vh) rotate(14deg);opacity:0}}
 .left{display:contents}.stage{order:1}.cams{order:2}#react{order:3}.watch{order:4}.side{order:5}
 .cam{touch-action:manipulation}
-.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--deep);border-radius:14px;padding:4px}
-.nav button{background:none;padding:0 4px;font-size:15px;position:relative}.nav button[aria-pressed=true]{background:var(--velvet)}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--deep);border-radius:14px;padding:4px}
+.nav button{background:none;padding:0 2px;font-size:14px;white-space:nowrap;position:relative}.nav button[aria-pressed=true]{background:var(--velvet)}
 .nav button.new::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--pink)}
 .tab{display:grid;gap:10px;align-content:start}.tab h3{margin:8px 0 0;font-size:17px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chips button{flex:none;min-height:44px;font-size:14px;padding:0 13px}.chips button[aria-pressed=true]{background:var(--pink);color:#3b0818}
@@ -207,6 +211,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 .big #exitBig{z-index:13!important;display:flex;position:absolute;left:calc(64px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:12}
 </style>
 <main id="room" hidden>
+  <div class="glow" id="glowMe"></div><div class="glow" id="glowThem"></div>
   <div id="lamps"><svg viewBox="0 0 78 100" aria-hidden="true"><ellipse cx="39" cy="96" rx="19" ry="4" fill="#5a3a22"/><path d="M36 52h6l2 42H34z" fill="#8a5a33"/><circle cx="39" cy="68" r="7" fill="#7a4c2a"/><path d="M22 8h34l16 44H6z" fill="#ffc06a"/><path d="M29 8h20l8 44H21z" fill="#ffdf9f"/><path d="M22 8h34M6 52h66" stroke="#b9783a" stroke-width="3" stroke-linecap="round"/></svg><span>Two Seats</span><svg viewBox="0 0 78 100" aria-hidden="true"><ellipse cx="39" cy="96" rx="19" ry="4" fill="#5a3a22"/><path d="M36 52h6l2 42H34z" fill="#8a5a33"/><circle cx="39" cy="68" r="7" fill="#7a4c2a"/><path d="M22 8h34l16 44H6z" fill="#ffc06a"/><path d="M29 8h20l8 44H21z" fill="#ffdf9f"/><path d="M22 8h34M6 52h66" stroke="#b9783a" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div class="bar"><h2>Two Seats</h2><span id="status" role="status">Connecting</span><button id="lamp1" data-i="lamp" aria-label="Lights down" aria-pressed="false"></button><button id="invite">Invite</button><button id="leave" class="off">Leave</button></div>
   <div id="hearts" aria-hidden="true"></div>
@@ -250,7 +255,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
       <span id="micText" class="sr">Your mic</span>
       <div class="keys"><button id="mic" data-i="mic"><i id="micBar"><i></i></i><span>Mute</span></button><button id="cam" aria-label="Turn camera on or off" data-i="cam"><span>Camera</span></button><button id="brb" aria-label="Be right back" data-i="away"><span>Away</span></button><button id="small2" aria-label="Smaller videos" data-i="minus"><span>Smaller</span></button><button id="big2" aria-label="Bigger videos" data-i="plus"><span>Bigger</span></button><button id="bigYt" aria-label="Big screen with our faces" data-i="full"><span>Full</span></button><button id="more" aria-expanded="false" data-i="dots"><span>More</span></button></div>
       <div class="row" id="moreRow" hidden><button id="sizeReset">Normal video size</button><button id="flip">Flip camera</button><button id="pip">Float their video</button><button id="photo">Take a photo</button><button id="saver">Data saver</button><button id="fix2">Fix connection</button><button id="help">How it works</button></div>
-      <div class="nav"><button data-tab="chat" aria-pressed="true">Chat</button><button data-tab="foryou" aria-pressed="false">For you</button><button data-tab="next" aria-pressed="false">Up next</button><button data-tab="us" aria-pressed="false">Us</button></div>
+      <div class="nav"><button data-tab="chat" aria-pressed="true">Chat</button><button data-tab="foryou" aria-pressed="false">For you</button><button data-tab="next" aria-pressed="false">Up next</button><button data-tab="us" aria-pressed="false">Us</button><button data-tab="fun" aria-pressed="false">Fun</button></div>
       <div class="tab" id="t-chat">
         <div id="log" role="log" aria-label="Chat"></div>
         <div class="chips" id="quick"></div>
@@ -262,6 +267,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
         <p class="hint">Netflix titles are Netflix originals. What's available can still change by country.</p>
       </div>
       <div class="tab" id="t-next" hidden><div class="tab" id="queue"></div></div>
+      <div class="tab" id="t-fun" hidden><p class="hint">Loading the fun things</p></div>
       <div class="tab" id="t-us" hidden>
         <h3>Next movie night</h3><p id="night"></p>
         <form class="inline" id="nightForm"><input type="datetime-local" id="nightIn" aria-label="Date and time"><button>Set</button></form>
@@ -278,13 +284,13 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 2.8;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 3;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
 const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 // Compact buttons hold an icon and a word: change only the word
-const label = (id,t) => { const b=$(id); (b.querySelector('span')||b).textContent = t; };
+const label = (id,t) => { const b=$(id); (b.querySelector('span')||b).textContent = window.TR?.[t]||t; };
 const load = src => new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const show = (id,on) => { $(id).hidden = !on; };
 
@@ -358,6 +364,7 @@ $('flip').onclick = async () => {
 /* ---- Connection ----
    Both phones join one room, publish their camera, and watch the other's. The room ID also
    scrambles the introduction messages. Only two people are let in. */
+let pin = store.get('ts-pin')||''; $('pin').value = pin; if (pin) $('pinBox').open = true;
 let trial = false, net, mySid = '', role = 'a', live = false, partner = null, lastHeard = 0, rtt = 100, relayOnly = false, foundAt = 0, fullUntil = 0;
 let known = new Map(), asked = new Map(), media = new Map(), early = new Map();   // stream -> connection id, stream -> when asked, connection id -> their picture and sound
 const setStatus = t => $('status').textContent = t;
@@ -370,7 +377,7 @@ function hangup(){ const n=net; net=null; if (n) Promise.resolve(n.disconnect())
 async function sit(){
   hangup(); foundAt = 0;
   mySid = 'ts'+TAB+[...crypto.getRandomValues(new Uint8Array(6))].map(n=>(n%36).toString(36)).join('');
-  const n = net = new VDONinjaSDK({salt:'vdo.ninja',password:'twoseats-'+room,forceTURN:relayOnly,maxReconnectAttempts:1000});
+  const n = net = new VDONinjaSDK({salt:'vdo.ninja',password:'twoseats-'+room+(pin?'-'+pin:''),forceTURN:relayOnly,maxReconnectAttempts:1000});
   const on = (e,f) => n.addEventListener(e,x=>{ if (n===net) f(x.detail||{}); });
   const found = d => { if (Array.isArray(d.list)) for (const x of d.list) meet(x.streamID||x,x.UUID||x.uuid); if (d.streamID) meet(d.streamID,d.uuid); };
   on('listing',found); on('videoaddedtoroom',found);
@@ -417,7 +424,7 @@ function together(sid,uuid){
   for (const x of [...asked.keys()]) if (x!==sid) { asked.delete(x); net.stopViewing(x); }
   for (const u of net.connections.keys()) guard(u);
   send({k:'hi',name:myName,s:snapshot()}); drawToggles(); picture();
-  setStatus('Together'); if (saver) setTimeout(tune,3000);
+  setStatus('Together'); if (saver) setTimeout(tune,3000); hooks.join?.();
   const e=early.get(uuid)||[]; early.clear(); e.forEach(hear);
 }
 // Someone started watching us. If two people are already together, turn a third away.
@@ -458,10 +465,10 @@ function hear(m){
   if (m.k==='hi') { theirName = String(m.name||'Your person').slice(0,24); $('themName').firstChild.textContent = theirName; say(theirName+' is here'); if (m.s && (m.s.rev>want.rev || (m.s.rev===want.rev && role==='b'))) adopt(m.s); playPending(); send({k:'us',i:us}); chime(); }
   if (m.k==='state' && m.s && (m.s.rev>want.rev || (m.s.rev===want.rev && role==='b'))) { const old={...want}; adopt(m.s); announce(old,theirName); }
   if (m.k==='beat' && m.rev===want.rev && want.playing) { want.t = +m.t; want.at = now()-rtt/2; }
-  if (m.k==='chat') { const t=String(m.t).slice(0,500); say(t,theirName); if (!$('room').classList.contains('big') || $('mini').classList.contains('shut')) toast(theirName+': '+t); badge('chat'); }
+  if (m.k==='chat') { const t=String(m.t).slice(0,500); const line=say(t,theirName,m.sec); hooks.chat(line,m,'them'); if (m.sec) toast(theirName+' sent a secret. Tap it to read.'); else if (!$('room').classList.contains('big') || $('mini').classList.contains('shut')) toast(theirName+': '+t); badge('chat'); }
   extra(m);
   if (m.k==='av') { theirMic = !!m.mic; show('themOff',!m.cam); }
-  if (m.k==='react' && EMOJI.includes(m.e)) float(m.e,theirName);
+  if (m.k==='react' && isEmoji(m.e)) { float(m.e,theirName); hooks.event('r','them',m.e); }
 }
 
 /* ---- What we're watching, shared by both sides ----
@@ -614,17 +621,18 @@ $('pip').onclick = async () => {
     else say("This browser can't float video. Try Chrome, Edge or Safari.");
   } catch { say('Could not float the video. Try again in a moment.'); }
 };
-function say(text,who){
+function say(text,who,secret){
   const p = document.createElement('p');
   if (who) { const b=document.createElement('b'); b.textContent=who+' '; p.append(b); } else p.className='sys';
   p.append(text); $('log').append(p); $('log').scrollTop = 1e6;
   if (who) {
     const m=$('miniLog'), low=m.scrollHeight-m.scrollTop-m.clientHeight<30||who==='You';
-    m.append(p.cloneNode(true)); while (m.childElementCount>150) m.firstChild.remove();
+    const c=p.cloneNode(true); if (secret) c.lastChild.textContent='sent a secret'; m.append(c); while (m.childElementCount>150) m.firstChild.remove();
     if (low) m.scrollTop=1e6; else show('miniNew',true); // reading older messages: don't jump
   }
+  return p;
 }
-const sendChat = box => e => { e.preventDefault(); const t=box.value.trim(); if (!t) return; if (!live) return toast('They need to be here to get your message.'); send({k:'chat',t}); say(t,'You'); box.value=''; };
+const sendChat = box => e => { e.preventDefault(); const t=box.value.trim(); if (!t) return; if (!live) return toast('They need to be here to get your message.'); const m={k:'chat',t,id:Math.random().toString(36).slice(2,9),...hooks.outgoing()}; send(m); hooks.chat(say(t,'You'),m,'me'); box.value=''; };
 $('chatForm').onsubmit = sendChat($('chatIn')); $('miniForm').onsubmit = sendChat($('miniIn'));
 $('miniHide').onclick = () => { $('miniIn').blur(); $('mini').classList.add('shut'); };
 $('miniShow').onclick = () => { $('mini').classList.remove('shut'); place(); $('miniLog').scrollTop=1e6; };
@@ -657,7 +665,7 @@ function place(){
 }
 const EMOJI = ['❤️','😂','😘','😍','😮','😭','🔥','👏'];
 $('react').innerHTML = EMOJI.map(e=>`<button type="button" aria-label="Send ${e}">${e}</button>`).join('');
-$('react').onclick = e => { const b = e.target.closest('button'); if (!b) return; const x = b.textContent; float(x,'You'); send({k:'react',e:x}); };
+$('react').onclick = e => { const b = e.target.closest('button'); if (!b) return; const x = b.textContent; float(x,'You'); send({k:'react',e:x}); hooks.event('r','me',x); };
 function float(e,who){
   if ($('hearts').childElementCount>40) return;
   for (let i=0;i<4;i++) { const s=document.createElement('span'); s.textContent=e; if (!i) { const n=document.createElement('small'); n.textContent=who; s.append(n); } s.style.left=8+Math.random()*74+'%'; s.style.animationDelay=i*.15+'s'; $('hearts').append(s); setTimeout(()=>s.remove(),4000); }
@@ -689,7 +697,10 @@ function paint(id,lv,on){
 setInterval(()=>{
   if (!stream || document.hidden) return;
   const a = micOn?level(meters.me):0, b = live&&theirMic?level(meters.them):0;
-  paint('meName',a,micOn); paint('themName',b,theirMic);
+  paint('meName',a,micOn); paint('themName',b,theirMic); hooks.level?.(a,b);
+  if (lit()) { // the left lamp is you, the right one is them
+    const big=$('glowMe'), other=$('glowThem'), on=live; for (const [g,l,v] of [[big,0,a],[other,1,b]]) { const off=l&&!on; if (g._off!==off) { g._off=off; g.classList.toggle('out',off); $('lamps').querySelectorAll('svg')[l].classList.toggle('out',off); } const o=(.42+v*.58).toFixed(2); if (g._o!==o) g.style.opacity=g._o=o; }
+  }
   $('micBar').firstChild.style.transform = `scaleX(${a})`;
   $('micText').textContent = !micOn ? 'You are muted' : audioCtx.state!=='running' ? 'Tap to start meter' : 'Your mic';
 },100);
@@ -708,6 +719,8 @@ const ICON = {lamp:'<path d="M8 4h8l4 9H4zM12 13v7M8 20h8"/>',spark:'<path d="M1
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[b.dataset.i]}</svg>`));
 
 /* ---- Small helpers ---- */
+const hooks = {msg:{},event(){},chat(){},outgoing(){return {}}};
+const isEmoji = e => typeof e==='string' && e.length<=14 && /\p{Extended_Pictographic}/u.test(e);
 const el = (tag,props={},...kids) => { const e=Object.assign(document.createElement(tag),props); e.append(...kids); return e; };
 let toastT;
 function toast(t){ $('toast').textContent=t; show('toast',true); clearTimeout(toastT); toastT=setTimeout(()=>show('toast',false),3500); }
@@ -716,7 +729,7 @@ function popup(title,body,ok='Close'){ $('dlg').dataset.k=''; $('dlgT').textCont
 $('dlgOk').onclick = () => $('dlg').close();
 function chime(){ beep(660,.15); setTimeout(()=>beep(880,.25),140); }
 const badge = t => { const b=document.querySelector(`[data-tab=${t}]`); if (b.getAttribute('aria-pressed')!=='true') b.classList.add('new'); };
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-tab]').forEach(x=>{ x.setAttribute('aria-pressed',x===b); show('t-'+x.dataset.tab,x===b); if (x===b) x.classList.remove('new'); if (x===b&&x.dataset.tab==='chat') $('log').scrollTop=1e6; }));
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('[data-tab]').forEach(x=>{ const on=x===b; x.setAttribute('aria-pressed',on); show('t-'+x.dataset.tab,on); if (on) x.classList.remove('new'); }); if (b.dataset.tab==='chat') $('log').scrollTop=1e6; drawNow(); });
 function guide(){ store.set('ts-guide','1'); popup('Quick guide',[el('p',{textContent:'1. In YouTube tap Share, Copy link, then tap Paste here. It plays for both of you.'}),el('p',{textContent:'2. Either of you can pause or skip. It happens on both phones.'}),el('p',{textContent:'3. Double-tap their face to send a heart. Look in For you when you need an idea.'})],'Got it'); }
 $('help').onclick = guide;
 $('more').onclick = () => { const o=$('moreRow').hidden; show('moreRow',o); $('more').setAttribute('aria-expanded',o); label('more',o?'Less':'More'); };
@@ -725,7 +738,7 @@ $('more').onclick = () => { const o=$('moreRow').hidden; show('moreRow',o); $('m
 async function fix(){
   if (trial) return popup('Fix connection',el('p',{textContent:'In a real room this shows which step is stuck if you can\'t see each other.'}));
   const how = el('p',{textContent:'Checking'}), step=t=>el('p',{textContent:t});
-  popup('Fix connection',[step(`1. Both phones must show the same room ID. Yours is ${roomCode()}.`),step(`2. Both phones must show Version ${VERSION} on the first screen. If not, close the page and open it again.`),step('3. Turn off any VPN, and keep this page open on both phones.'),how,
+  popup('Fix connection',[step(`1. Both phones must show the same room ID. Yours is ${roomCode()}.`),step(`2. Both phones must show Version ${VERSION} on the first screen. If not, close the page and open it again.`),step('3. Turn off any VPN, and keep this page open on both phones.'),step(pin?'4. You use a PIN, so they must type the same one.':'4. If they typed a PIN, you need the same one.'),how,
     el('button',{textContent:'Try again now',onclick:()=>{ $('dlg').close(); if (!live) { relayOnly=false; sit(); } }}),el('button',{textContent:'Type a different room ID',onclick:()=>location.reload()})]);
   how.textContent = (live?'You are connected, '+await path():known.size?'Your person is in the room. The call is still connecting':net?.state.roomJoined?'You are in the room. Your person has not been found yet':'This phone has not reached the call service. Check your internet')+'.';
 }
@@ -738,13 +751,15 @@ $('fix').onclick = $('fix2').onclick = fix;
 /* ---- Shared memory: queue, wishes, history, ratings, date ----
    A map of small items. The newest edit of each item wins, so both phones end up the same. */
 let us = {}, uid = store.get('ts-uid'); if (!uid) { uid=Math.random().toString(36).slice(2,10); store.set('ts-uid',uid); }
-const KINDS = ['q','w','h','r','n'], str = (v,n) => String(v??'').slice(0,n);
+const KINDS = ['q','w','h','r','n','x'], str = (v,n) => String(v??'').slice(0,n);
 function clean(x){
   if (!x || !KINDS.includes(x.k) || !(+x.u>0)) return null;
-  return {k:x.k,u:Math.min(+x.u,Date.now()+6e7),del:!!x.del,t:str(x.t,100),vid:/^[\w-]{11}$/.test(x.vid)?x.vid:'',at:+x.at||0,by:str(x.by,12),who:str(x.who,24),n:Math.max(0,Math.min(5,x.n|0)),of:str(x.of,120)};
+  const o = {k:x.k,u:Math.min(+x.u,Date.now()+6e7),del:!!x.del,t:str(x.t,100),vid:/^[\w-]{11}$/.test(x.vid)?x.vid:'',at:+x.at||0,by:str(x.by,12),who:str(x.who,24),n:Math.max(0,Math.min(5,x.n|0)),of:str(x.of,120)};
+  if (o.k==='x') o.j = str(x.j,1500);
+  return o;
 }
 const usKey = () => 'ts-us-'+room;
-function loadUs(){ us={}; try { const old=Object.keys(localStorage).find(k=>k.startsWith(usKey())&&k!==usKey()); if (old && !store.get(usKey())) store.set(usKey(),store.get(old)); } catch {} try { for (const [id,x] of Object.entries(JSON.parse(store.get(usKey())||'{}'))) { const c=clean(x); if (c && !(c.del&&Date.now()-c.u>2.6e9)) us[id]=c; } } catch {} drawUs(); }
+function loadUs(){ us={}; try { const old=Object.keys(localStorage).find(k=>k.startsWith(usKey())&&k!==usKey()); if (old && !store.get(usKey())) store.set(usKey(),store.get(old)); } catch {} try { for (const [id,x] of Object.entries(JSON.parse(store.get(usKey())||'{}'))) { const c=clean(x); if (c && !(c.del&&Date.now()-c.u>2.6e9)) us[id]=c; } } catch {} drawUs(); drawNight(); }
 function put(id,x){ const o=us[id]; us[id]=clean({...o,del:false,...x,u:Math.max(Date.now(),(o?.u||0)+1)}); store.set(usKey(),JSON.stringify(us)); drawUs(); send({k:'us',i:{[id]:us[id]}}); }
 function merge(items){
   if (!items || typeof items!=='object') return; let ch=false;
@@ -824,7 +839,7 @@ const link = (t,w) => w==='n' ? 'https://www.netflix.com/search?q='+encodeURICom
 const nice = t => t.replace(/ (Neeraj Ghaywan )?short film$| Blender$/,'');
 // YouTube titles play right here or give you the link. Netflix ones have to open in Netflix.
 async function copyLink(v,b){ const u='https://youtu.be/'+v; try { await navigator.clipboard.writeText(u); b.textContent='Copied'; setTimeout(()=>b.textContent='Copy link',2000); } catch { popup('Copy this link',el('input',{value:u,readOnly:true,onfocus(){this.select();}})); } }
-const openers = ([t,,w,,v]) => v ? [el('button',{textContent:'Play here',className:'on',onclick(){ if ($('dlg').open) $('dlg').close(); watch(v); scrollTo({top:0,behavior:'smooth'}); }}),el('button',{textContent:'Copy link',onclick(){copyLink(v,this);}})] : [el('a',{className:'btn',href:link(t,w),target:'_blank',rel:'noopener',textContent:'Open Netflix'})];
+const openers = ([t,,w,,v]) => v ? [el('button',{textContent:'Play here',className:'on',onclick(){ if ($('dlg').dataset.k==='pick') send({k:'pick',n:[]}); if ($('dlg').open) $('dlg').close(); watch(v); scrollTo({top:0,behavior:'smooth'}); }}),el('button',{textContent:'Copy link',onclick(){copyLink(v,this);}})] : [el('a',{className:'btn',href:link(t,w),target:'_blank',rel:'noopener',textContent:'Open Netflix'})];
 const likes = t => list('w').filter(([,x])=>x.t===t).map(([,x])=>x);
 function drawRecs(){
   $('moods').replaceChildren(...['All','Both like',...new Set(RECS.map(x=>x[1]))].map(m=>{ const b=el('button',{textContent:m,onclick(){mood=m;all=false;drawRecs();}}); b.setAttribute('aria-pressed',m===mood); return b; }));
@@ -847,7 +862,7 @@ function assortment(){
   const pool=L.length>3?L:mix(RECS); return mix([...pool.filter(x=>x[4]).slice(0,2),...pool.filter(x=>!x[4]).slice(0,2)]).map(x=>x[0]);
 }
 function pickCards(names){
-  const L=names.map(n=>RECS.find(x=>x[0]===n)).filter(Boolean).slice(0,4); if (!L.length) return;
+  const L=names.map(n=>RECS.find(x=>x[0]===n)).filter(Boolean).slice(0,4); if (!L.length) { if ($('dlg').dataset.k==='pick') $('dlg').close(); return; } // they chose
   popup('Pick one together',[...L.map(x=>el('div',{className:'card'},el('p',{},el('b',{textContent:nice(x[0])})),el('p',{className:'d',textContent:`${x[1]}. ${x[3]}`}),el('div',{className:'row'},...openers(x)))),el('button',{textContent:'Show four others',onclick:deal})]);
   $('dlg').dataset.k='pick'; $('dlg').scrollTop=0;
 }
@@ -863,11 +878,19 @@ $('nightForm').onsubmit = e => { e.preventDefault(); const at=new Date($('nightI
 function nightText(){ const x=us.night; if (!x||x.del||x.at<Date.now()-1.08e7) return ''; const m=Math.floor((x.at-Date.now())/6e4), when=new Date(x.at).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); return m<=0?'It\u2019s movie night. Right now!':`${[m>=1440&&(m/1440|0)+'d',m>=60&&(m/60|0)%24+'h',m%60+'m'].filter(Boolean).join(' ')} to go (${when})`; }
 const drawNight = () => { $('night').textContent=nightText()||'No date set yet.'; const t=nightText(); $('lobbyNight').textContent=t?'Next movie night: '+t:''; show('lobbyNight',!!t); };
 setInterval(drawNight,30000);
-function drawUs(){
+let usT = 0;
+const seeing = t => !$('t-'+t).hidden && !$('room').hidden;
+function drawUs(){ if (!usT) usT = setTimeout(()=>{ usT=0; drawNow(); },40); }
+function drawNow(){
+  hooks.us?.();
+  if (seeing('next')) drawQueue(); if (seeing('us')) drawSeen(); if (seeing('foryou')) drawRecs(); drawNight();
+}
+function drawQueue(){
   const q=list('q'); $('queue').replaceChildren(...(q.length?[el('button',{className:'main',textContent:'Play next now',onclick:playNext}),...q.map(([id,x])=>el('div',{className:'card vid'},thumb(x.vid),el('div',{},el('p',{textContent:x.t||'YouTube video'}),el('p',{className:'d',textContent:'Added by '+(x.who||'someone')})),el('div',{className:'row'},el('button',{textContent:'Play',onclick:()=>{put(id,{del:true});watch(x.vid);}}),el('button',{textContent:'Move to top',onclick:()=>put(id,{at:list('q')[0][1].at-1})}),el('button',{textContent:'Remove',onclick:()=>put(id,{del:true})}))))]:[el('p',{className:'hint',textContent:'Nothing queued. Copy a YouTube link and tap Add to Up next. The next video starts by itself.'})]));
+}
+function drawSeen(){
   $('seen').replaceChildren(...list('h').reverse().slice(0,60).map(([hid,x])=>{ const rs=list('r').filter(([,y])=>y.of===hid).map(([,y])=>y), mine=rs.find(y=>y.by===uid)?.n||0, theirs=rs.find(y=>y.by!==uid);
     return el('div',{className:'card'},el('p',{},el('b',{textContent:x.t||'YouTube video'})),el('p',{className:'d',textContent:new Date(x.at).toLocaleDateString()+(theirs?.n?`. ${theirs.who} gave it ${theirs.n} of 5`:'')}),el('div',{className:'rate'},...[1,2,3,4,5].map(n=>{ const b=el('button',{type:'button',textContent:'\u2764\ufe0f',className:n<=mine?'on':'',onclick:()=>put('r:'+uid+':'+hid,{k:'r',of:hid,n,by:uid,who:myName,at:Date.now()})}); b.setAttribute('aria-label',`Rate ${n} of 5`); return b; })),el('div',{className:'row'},el('button',{textContent:'Remove',onclick:()=>put(hid,{del:true})}))); }));
-  drawRecs(); drawNight();
 }
 
 /* Surprise me: short films checked to be playable here. Skips ones you have had already. */
@@ -886,7 +909,9 @@ function surpriseFailed(){ if (!mine || mine!==want.vid || tries>=3) return fals
 document.querySelectorAll('[data-surprise]').forEach(b=>b.onclick=()=>surprise());
 
 /* Messages for the features above */
+function flare(who){ const g=$(who==='me'?'glowMe':'glowThem'); g.classList.remove('flare'); void g.offsetWidth; g.classList.add('flare'); }
 function extra(m){
+  if (hooks.msg[m.k]) return hooks.msg[m.k](m);
   if (m.k==='us') merge(m.i);
   if (m.k==='lamps') { lamps(!!m.on); toast(theirName+(m.on?' turned the lights down':' turned the lights up')); }
   if (m.k==='bye') { lost(true); $('waitText').textContent=theirName+' left'; toast(theirName+' left'); }
@@ -904,6 +929,7 @@ const REPLIES = ['Haha, yes!','This part is so good','Wait, who is that?','I lov
 let replyAt = 0;
 function demo(m){
   const say2 = (x,ms=900) => setTimeout(()=>hear(x),ms);
+  hooks.demo?.(m,say2);
   if (m.k==='chat') say2({k:'chat',t:REPLIES[replyAt++%REPLIES.length]},1400);
   if (m.k==='react') say2({k:'react',e:m.e},900);
   if (m.k==='ready' && m.on) say2({k:'ready',on:true},1800);
@@ -939,12 +965,13 @@ const TOUR = [
   ['#react','Reactions','Tap one and it floats up on both screens.',()=>document.querySelector('#react button:nth-child(2)').click()],
   ['#mic,#cam,#brb','Mic, camera and Away','Away pauses the film and turns your mic and camera off until you are back.',()=>{ press('brb'); setTimeout(()=>away&&press('brb'),2500); }],
   ['#bigYt','Full screen','The film fills the screen. Drag the chat by its white bar. The dots hide or show the buttons.',()=>press('bigYt')],
-  ['#lamp1','Lights down','The whole app goes dark and cosy with a lamp in each corner, on both phones. Tap again for lights up.',()=>press('lamp1')],
+  ['#lamp1','Lights down','Dark and cosy, on both phones. The left lamp is you and the right one is them. Each glows when that person talks.',()=>press('lamp1')],
   ['#moreRow','More','Flip camera, float their video, take a photo together, or save data.',()=>press('photo'),()=>{ if ($('moreRow').hidden) press('more'); }],
   ['.nav','Chat','Type, or use the quick replies below it.',()=>{ $('chatIn').value='Hi! Can you see me?'; $('chatForm').requestSubmit(); },()=>tabTo('chat')],
   ['.nav','For you','Films by mood. Play here starts one straight away, and Copy link copies it. Show me deals four to choose from.',()=>press('pick'),()=>tabTo('foryou')],
   ['.nav','Up next','Videos you queue here play one after another.',()=>queue('PVGeM40dABA'),()=>tabTo('next')],
   ['.nav','Us','Countdown to your next movie night, question cards, and what you have watched and rated.',()=>press('askQ'),()=>tabTo('us')],
+  ['.nav','Fun','Touch each other\'s screen, games, hugs, photos, moods and memories. Search for anything by name.',()=>document.querySelector('[data-fun="Touch"]')?.click(),()=>{ loadFun(); tabTo('fun'); }],
   ['.tabs','Netflix and others','You each play it in your own app. This counts you in and keeps a shared clock.',()=>{ if (want.mode!=='other') press('tabOther'); if (!want.playing) press('go'); }],
   ['#leave','That is everything','Tap Finish to leave the trial, then enter your real room together.',null]];
 let step = 0;
@@ -1006,8 +1033,16 @@ let calmT; const calmSoon = () => { clearTimeout(calmT); $('room').classList.rem
 $('dots').onclick = () => { if ($('room').classList.contains('calm')) calmSoon(); else { clearTimeout(calmT); $('room').classList.add('calm'); } };
 $('react').addEventListener('click',()=>{ if ($('room').classList.contains('big')) calmSoon(); });
 let lastTap=0;
-$('them').parentElement.addEventListener('click',e=>{ if (!live||e.target.closest('button')) return; if (now()-lastTap<350) { float('❤️','You'); send({k:'react',e:'❤️'}); lastTap=0; } else lastTap=now(); });
+$('them').parentElement.addEventListener('click',e=>{ if (!live||e.target.closest('button')) return; if (now()-lastTap<350) { float('❤️','You'); send({k:'react',e:'❤️'}); hooks.event('r','me','❤️'); lastTap=0; } else lastTap=now(); });
 if (room) loadUs(); else drawUs();
+
+/* ---- The Fun tab lives in fun.js and loads only after you are in the room, so the first screen stays quick ---- */
+window.TS = {$,el,show,popup,toast,tell,say,send,beep,put,list,clean,merge,mix,float,change,watch,queue,pos,fmt,store,hooks,lamps,lit,inBig,flare,setSaver,path,copyLink,openers,nice,likes,seen,badge,tabTo,press,label,RECS,uid,EMOJI,isEmoji,facingUser:()=>facing==='user',
+  get us(){return us},get want(){return want},get live(){return live},get trial(){return trial},get role(){return role},get room(){return room},get me(){return myName},get them(){return theirName},get stream(){return stream},get audio(){return audioCtx},get yt(){return ytReady?yt:null},get rtt(){return rtt},get saver(){return saver},get mic(){return micOn},get net(){return net},
+  setMic(on){ micOn=on; stream.getAudioTracks().forEach(t=>t.enabled=on); drawToggles(); }};
+let funLoad;
+const loadFun = () => funLoad ||= load('fun.js?v='+VERSION).catch(()=>{ funLoad=null; $('t-fun').replaceChildren(el('p',{className:'hint',textContent:'This did not load. Check your connection.'}),el('button',{textContent:'Try again',onclick:loadFun})); });
+document.querySelector('[data-tab=fun]').addEventListener('click',loadFun);
 
 /* ---- Keep going after the phone sleeps or the tab is hidden ---- */
 const awake = () => navigator.wakeLock?.request('screen').catch(()=>{});
@@ -1059,6 +1094,7 @@ async function enter(){
   if (!/^https?:$/.test(location.protocol) || !window.isSecureContext || !navigator.mediaDevices) return trial=false, lobbyError('Cameras only work when this page is online at an https:// address. Put the file on a web host, then open that link in Chrome or Safari.');
   const typed = $('roomIn').value.trim();
   if (!trial && typed && !typedRoom(typed)) return lobbyError('A room ID needs 6 to 12 letters or numbers, with no symbols.');
+  pin = $('pin').value.replace(/\s/g,''); if (!trial) store.set('ts-pin',pin);
   room = trial ? 'trialroom' : typed ? typedRoom(typed) : '';
   myName = $('name').value.trim() || 'Me'; if (!trial) store.set('ts-name',myName);
   $('trial').disabled = $('joinBtn').disabled = true; $('joinBtn').textContent = 'Opening the doors';
@@ -1070,7 +1106,7 @@ async function enter(){
   if (trial) store.set('ts-us-trialroom','{}'); else saveRoom();
   $('meName').firstChild.textContent = myName+' (you)';
   loadUs(); show('lobby',false); show('room',true); scrollTo(0,0);
-  drawToggles(); draw(); awake(); say('Headphones stop the film echoing into the call.'); if (trial) return startTrial(); sit(); $('code').textContent='Room ID '+roomCode(); $('roomIn').value=roomCode(); setTimeout(playPending,6000); if (!store.get('ts-guide')) guide();
+  drawToggles(); draw(); awake(); setTimeout(loadFun,2500); say('Headphones stop the film echoing into the call.'); if (trial) return startTrial(); sit(); $('code').textContent='Room ID '+roomCode(); $('roomIn').value=roomCode(); setTimeout(playPending,6000); if (!store.get('ts-guide')) guide();
 }
 }
 </script>
