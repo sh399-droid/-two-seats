@@ -207,19 +207,25 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 .big .cam{aspect-ratio:4/3}
 .big #react{position:absolute;z-index:12;margin:0;left:calc(10px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));flex-direction:column;background:#1c040c99}
 .big #react button{min-height:0;width:44px;height:min(44px,calc((100dvh - 88px)/8));flex:none}.big #react{gap:0}
-#exitBig{display:none}
+#exitBig,#mummy2{display:none}.mummy{background:var(--pink);color:#3b0818}
+#room.together #invite{display:none}@media(max-width:480px){#room.together .bar h2{display:none}#room.together #status{margin-right:auto;text-align:left}}#room:not(.together) #mummy1{display:none}
+.big.together #mummy2{display:flex;position:absolute;z-index:13;top:calc(10px + env(safe-area-inset-top));left:calc(222px + env(safe-area-inset-left));padding:0 12px}.big.together.calm #mummy2{left:calc(64px + env(safe-area-inset-left));opacity:.5}
+.decoy>*:not(#calc){display:none!important}.decoy::after{display:none!important}html:has(.decoy){background:#f2f2f2}
+#calc{position:fixed;inset:0;z-index:999;background:#f2f2f2;color:#222;font:400 26px system-ui,sans-serif;display:grid;grid-template-rows:1fr auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
+#calc output{align-self:end;text-align:right;font-size:64px;padding:10px 6px;overflow:hidden}#calc div{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#calc button{min-height:68px;font:inherit;background:#fff;color:#222;border-radius:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#calc .op{background:#dfe6ee}#calc .eq{background:#4a6fa5;color:#fff}
 .big #exitBig{z-index:13!important;display:flex;position:absolute;left:calc(64px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:12}
 </style>
 <main id="room" hidden>
   <div class="glow" id="glowMe"></div><div class="glow" id="glowThem"></div>
   <div id="lamps"><svg viewBox="0 0 78 100" aria-hidden="true"><ellipse cx="39" cy="96" rx="19" ry="4" fill="#5a3a22"/><path d="M36 52h6l2 42H34z" fill="#8a5a33"/><circle cx="39" cy="68" r="7" fill="#7a4c2a"/><path d="M22 8h34l16 44H6z" fill="#ffc06a"/><path d="M29 8h20l8 44H21z" fill="#ffdf9f"/><path d="M22 8h34M6 52h66" stroke="#b9783a" stroke-width="3" stroke-linecap="round"/></svg><span>Two Seats</span><svg viewBox="0 0 78 100" aria-hidden="true"><ellipse cx="39" cy="96" rx="19" ry="4" fill="#5a3a22"/><path d="M36 52h6l2 42H34z" fill="#8a5a33"/><circle cx="39" cy="68" r="7" fill="#7a4c2a"/><path d="M22 8h34l16 44H6z" fill="#ffc06a"/><path d="M29 8h20l8 44H21z" fill="#ffdf9f"/><path d="M22 8h34M6 52h66" stroke="#b9783a" stroke-width="3" stroke-linecap="round"/></svg></div>
-  <div class="bar"><h2>Two Seats</h2><span id="status" role="status">Connecting</span><button id="lamp1" data-i="lamp" aria-label="Lights down" aria-pressed="false"></button><button id="invite">Invite</button><button id="leave" class="off">Leave</button></div>
+  <div class="bar"><h2>Two Seats</h2><span id="status" role="status">Connecting</span><button id="lamp1" data-i="lamp" aria-label="Lights down" aria-pressed="false"></button><button id="invite">Invite</button><button id="mummy1" class="mummy" aria-label="Mummy aa gayi! Close on both phones now">Mummy!</button><button id="leave" class="off">Leave</button></div>
   <div id="hearts" aria-hidden="true"></div>
   <div id="toast" role="status" hidden></div><div id="snap" hidden></div>
   <dialog id="dlg"><h2 id="dlgT"></h2><div id="dlgB"></div><button class="main" id="dlgOk">Close</button></dialog>
   <div id="mini"><div id="grip" title="Drag to move. Double-tap to put it back."><button type="button" id="miniNew" hidden>New message</button></div><div id="miniLog" aria-hidden="true"></div><form id="miniForm"><input id="miniIn" aria-label="Message" placeholder="Message" maxlength="500" autocomplete="off" enterkeyhint="send"><button>Send</button><button type="button" id="miniHide">Hide</button></form></div><button id="miniShow">Chat</button>
   <div id="tour" role="region" aria-label="Feature tour" hidden><div class="th"><b id="tourT"></b><span id="tourN"></span></div><p id="tourP"></p><div class="tb"><button id="tourX">Hide</button><button id="tourBack">Back</button><button id="tourTry">Show me</button><button class="main" id="tourNext">Next</button></div></div>
   <button id="dots" aria-label="Show or hide controls">•••</button>
+  <button id="mummy2" class="mummy" aria-label="Mummy aa gayi! Close on both phones now">Mummy!</button>
   <button id="exitBig">Exit big screen</button>
   <div class="grid">
     <div class="left">
@@ -284,7 +290,7 @@ dialog{background:var(--velvet);color:var(--ink);border:0;border-radius:20px;pad
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 3;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 3.1;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -424,7 +430,7 @@ function together(sid,uuid){
   for (const x of [...asked.keys()]) if (x!==sid) { asked.delete(x); net.stopViewing(x); }
   for (const u of net.connections.keys()) guard(u);
   send({k:'hi',name:myName,s:snapshot()}); drawToggles(); picture();
-  setStatus('Together'); if (saver) setTimeout(tune,3000); hooks.join?.();
+  $('room').classList.add('together'); setStatus('Together'); if (saver) setTimeout(tune,3000); hooks.join?.();
   const e=early.get(uuid)||[]; early.clear(); e.forEach(hear);
 }
 // Someone started watching us. If two people are already together, turn a third away.
@@ -444,7 +450,7 @@ function picture(){
 }
 function lost(quietly){
   if (!live) return;
-  const p = partner; live = false; partner = null; if (p) { asked.delete(p.sid); net?.stopViewing(p.sid); known.delete(p.sid); media.delete(p.uuid); }
+  const p = partner; live = false; partner = null; $('room').classList.remove('together'); if (p) { asked.delete(p.sid); net?.stopViewing(p.sid); known.delete(p.sid); media.delete(p.uuid); }
   $('them').srcObject = null; show('wait',true); show('themName',false); show('themOff',false); theirMic = true; $('themOff').textContent='Camera off'; ready.them=false; drawReady();
   if (!quietly) $('waitText').textContent = theirName+' dropped off. Reconnecting'; setStatus('Waiting');
 }
@@ -914,6 +920,7 @@ function extra(m){
   if (hooks.msg[m.k]) return hooks.msg[m.k](m);
   if (m.k==='us') merge(m.i);
   if (m.k==='lamps') { lamps(!!m.on); toast(theirName+(m.on?' turned the lights down':' turned the lights up')); }
+  if (m.k==='mummy') return mummy(false);
   if (m.k==='bye') { lost(true); $('waitText').textContent=theirName+' left'; toast(theirName+' left'); }
   if (m.k==='ready') { ready.them=!!m.on; if (m.on&&!ready.me) toast(theirName+' is ready. Tap Ready when you are.'); checkReady(); }
   if (m.k==='brb') { $('themOff').textContent=m.on?theirName+' will be right back':'Camera off'; toast(theirName+(m.on?' will be right back':' is back')); }
@@ -949,7 +956,7 @@ function friend(){ // a drawn face, blinking and talking now and then
 }
 function startTrial(){
   theirName='Demo friend'; $('themName').firstChild.textContent=theirName; $('them').muted=true; // seen, not heard
-  live=true; role='a'; partner={sid:'demo',uuid:'demo'}; media.set('demo',friend()); picture(); setStatus('Trial'); lastHeard=now();
+  live=true; role='a'; partner={sid:'demo',uuid:'demo'}; media.set('demo',friend()); picture(); setStatus('Trial'); $('room').classList.add('together'); lastHeard=now();
   const t=Date.now(), by='demo', who=theirName, add=(id,x)=>us[id]=clean({u:t,at:t,...x});
   add('q:WhWc3b3KhnY',{k:'q',vid:'WhWc3b3KhnY',t:'Spring',who}); add('w:demo:Klaus',{k:'w',t:'Klaus',by,who}); add('h:sintel',{k:'h',t:'Sintel'}); add('r:demo:h:sintel',{k:'r',of:'h:sintel',n:4,by,who}); add('night',{k:'n',at:t+2*864e5+36e5,who}); drawUs(); drawReady();
   if (IOS) $('pip').hidden=false; tour(0);
@@ -973,6 +980,7 @@ const TOUR = [
   ['.nav','Us','Countdown to your next movie night, question cards, and what you have watched and rated.',()=>press('askQ'),()=>tabTo('us')],
   ['.nav','Fun','Touch each other\'s screen, games, hugs, photos, moods and memories. Search for anything by name.',()=>document.querySelector('[data-fun="Touch"]')?.click(),()=>{ loadFun(); tabTo('fun'); }],
   ['.tabs','Netflix and others','You each play it in your own app. This counts you in and keeps a shared clock.',()=>{ if (want.mode!=='other') press('tabOther'); if (!want.playing) press('go'); }],
+  ['#mummy1','Mummy aa gayi!','Someone walked in? One tap ends the call and turns both phones into a calculator. Hold = for two seconds to come back.',null],
   ['#leave','That is everything','Tap Finish to leave the trial, then enter your real room together.',null]];
 let step = 0;
 function tour(n){
@@ -1061,6 +1069,29 @@ document.addEventListener('visibilitychange',()=>{
 let hiddenAt = 0;
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) hiddenAt = Date.now(); },true);
 addEventListener('online',()=>{ if (net && !live) sit(); });
+/* Mummy aa gayi! One tap and both phones hang up and turn into a plain working calculator.
+   Hold = for two seconds to come back. */
+function calculator(){
+  document.title='Calculator'; document.querySelector('meta[name=theme-color]').content='#f2f2f2'; try { sessionStorage.setItem('ts-calc','1'); } catch {}
+  if ($('calc')) return; const out=document.createElement('output'), keys=document.createElement('div'), c=document.createElement('main'); c.id='calc'; out.textContent='0';
+  let a=null, op='', cur='', hold; const num=()=>+(cur||a||0), go=(x,y)=>op==='+'?x+y:op==='−'?x-y:op==='×'?x*y:y?x/y:0, pr=v=>out.textContent=String(+(+v).toPrecision(10)).slice(0,12);
+  for (const k of ['C','÷','×','⌫','7','8','9','−','4','5','6','+','1','2','3','=','0','.']) { const b=document.createElement('button'); b.type='button'; b.textContent=k; if ('÷×−+C⌫'.includes(k)) b.className='op'; if (k==='=') { b.className='eq'; b.style.gridRow='span 2'; b.style.height='100%'; } if (k==='0') b.style.gridColumn='span 2';
+    b.onclick=()=>{ if (/[0-9.]/.test(k)) { if (k==='.'&&cur.includes('.')||cur.length>11) return; cur+=k; out.textContent=cur; } else if (k==='C') { a=null;op='';cur='';pr(0); } else if (k==='⌫') { cur=cur.slice(0,-1); out.textContent=cur||'0'; } else { if (op&&cur) a=go(a,+cur); else if (cur||a===null) a=num(); pr(a); cur=''; op=k==='='?'':k; } };
+    if (k==='=') { const back=()=>{ try { sessionStorage.removeItem('ts-calc'); sessionStorage.setItem('ts-left','2'); } catch {} location.reload(); }; b.addEventListener('pointerdown',()=>hold=setTimeout(back,2000)); for (const t of ['pointerup','pointercancel','pointerleave']) b.addEventListener(t,()=>clearTimeout(hold)); b.oncontextmenu=e=>e.preventDefault(); }
+    keys.append(b); }
+  c.append(out,keys); document.body.append(c); document.body.classList.add('decoy'); scrollTo(0,0);
+}
+function mummy(mine){
+  if (document.body.classList.contains('decoy')) return;
+  calculator(); // hide first, tidy up after
+  if (document.pictureInPictureElement) document.exitPictureInPicture().catch(()=>{}); if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  stream?.getTracks().forEach(t=>t.stop()); stream = null; $('me').srcObject = null; $('them').srcObject = null; $('them').pause(); if ($('dlg').open) $('dlg').close();
+  if (mine) { send({k:'mummy'}); send({k:'bye'}); }
+  const player=yt; ytReady=false; yt=null; want={...want,playing:false,vid:''}; try { player?.pauseVideo(); player?.destroy(); } catch {}
+  live=false; partner=null; hooks.quiet?.(); setTimeout(()=>{ hangup(); audioCtx?.close?.().catch(()=>{}); },mine?350:0);
+}
+$('mummy1').onclick = $('mummy2').onclick = () => mummy(true);
+try { if (sessionStorage.getItem('ts-calc')) calculator(); } catch {}
 /* Leaving: hang up, let go of the camera and mic, and go back to the first screen */
 const letGo = () => { stream?.getTracks().forEach(t=>t.stop()); hangup(); audioCtx?.close?.().catch(()=>{}); };
 let leaving = false;
@@ -1071,7 +1102,7 @@ $('leave').onclick = () => {
   try { sessionStorage.setItem('ts-left','1'); } catch {}
   setTimeout(()=>{ letGo(); location.reload(); },300); // the short wait lets the goodbye arrive
 };
-try { if (sessionStorage.getItem('ts-left')) { sessionStorage.removeItem('ts-left'); lobbyError('You left. Your camera and mic are off, so you can close this page.'); } } catch {}
+try { if (sessionStorage.getItem('ts-left')) { const m=sessionStorage.getItem('ts-left')==='2'; sessionStorage.removeItem('ts-left'); lobbyError(m?'All clear! Mummy is gone. Enter when you are ready.':'You left. Your camera and mic are off, so you can close this page.'); } } catch {}
 // On a phone, exiting the browser also turns them off after a few seconds. Coming back turns them on again.
 // Kept on while you watch Netflix together or float their video, since you are still talking then.
 const PHONE = IOS || /Android/.test(navigator.userAgent);

@@ -34,7 +34,7 @@ def fill(F):
         time.sleep(1)
 
 def questions(F, rnd, tag, famous):
-    F = {k: f for k, f in F.items() if f['years'] and f['dir'] and 1930 <= min(f['years']) and not f['t'].startswith('Q') and len(f['t']) < 60}
+    F = {k: f for k, f in F.items() if f['years'] and f['dir'] and 1930 <= min(f['years']) and not f['t'].startswith('Q') and len(f['t']) < 60 and not any(b in f['t'].lower() for b in ('sutra', 'sex', 'nymph', 'porn'))}
     count = collections.Counter(f['t'].lower() for f in F.values()); now = datetime.date.today().year
     for f in F.values(): f['y'] = min(f['years']); f['name'] = f['t'] + (f" ({f['y']})" if count[f['t'].lower()] > 1 else '')
     span = {}; made = collections.Counter(); names = {}
@@ -50,17 +50,22 @@ def questions(F, rnd, tag, famous):
     def add(kind, f, q, right, wrong):
         wrong = [w for w in dict.fromkeys(wrong) if w.lower() != right.lower()]
         if len(wrong) >= 3: Q.append({'k': kind, 'l': f['l'], 'q': q, 'o': [right] + rnd.sample(wrong, 3), 'c': tag, 'y': f['y']})
-    alldir = sorted({names[p] for (k, p), s in span.items() if k == 'dir' and made[k, p] >= 3})
+    def near(y, ds):  # directors who were busy around then: harder to rule out, and director lists are complete
+        for least, gap in ((4, 4), (3, 10), (2, 30)):
+            L = sorted({names[p] for (k, p), s in span.items() if k == 'dir' and made[k, p] >= least and names[p] not in ds and s[0] - gap <= y <= s[1] + gap})
+            if len(L) >= 6: return L
+        return L
     for fid, f in sorted(F.items()):
         n = f['name']; y = f['y']
         ds = [x[0] for x in f['dir'].values()]
-        if len(ds) == 1 and ds[0].lower() not in n.lower(): add('dir', f, f'Who directed {n}?', ds[0], [d for d in alldir if d not in ds])
+        if len(ds) == 1 and ds[0].lower() not in n.lower(): add('dir', f, f'Who directed {n}?', ds[0], near(y, ds))
         if len(f['years']) == 1 and '(' not in n and y <= now: add('year', f, f'Which year did {n} come out?', str(y), [str(z) for z in range(y - 5, min(now, y + 5) + 1) if abs(z - y) >= 2])
         ms = [x[0] for x in f['mus'].values()]
         if len(ms) == 1: add('mus', f, f'Who composed the music for {n}?', ms[0], others('mus', f, 2, 3))
         stars = sorted(((l, p, a) for p, (a, l) in f['cast'].items() if l >= famous and made['cast', p] >= 3), reverse=True)[:3]
         if stars:
-            w = others('cast', f, 6, 5)
+            w = others('cast', f, 6, 5); known = {names[p] for (k, p), s in span.items() if k == 'cast' and s[2] >= famous}
+            w = [a for a in w if a in known] if len([a for a in w if a in known]) >= 5 else w
             add('star', f, f'Who stars in {n}?', rnd.choice(stars)[2], w)
         if len(stars) >= 2:
             a, b = stars[0], stars[1]; sa, sb = span['cast', a[1]], span['cast', b[1]]
@@ -74,7 +79,7 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__)); week = datetime.date.today().isocalendar(); rnd = random.Random(f'{week[0]}-{week[1]}')
     H = films('Q1568', 'Q668', 7); print('hindi films', len(H)); fill(H)
     H = {k: f for k, f in H.items() if f['lang'] <= {'Q1568', 'Q1617', 'Q1860', 'Q58635'}}  # Hindi, Urdu, English, Punjabi: leaves out films dubbed into Hindi
-    E = films('Q1860', 'Q30', 95); print('english films', len(E)); fill(E)
+    E = films('Q1860', 'Q30', 60); print('english films', len(E)); fill(E)
     own = json.load(open(os.path.join(here, 'own.json')))
     def choose(Q, n):
         kinds = collections.defaultdict(list)
