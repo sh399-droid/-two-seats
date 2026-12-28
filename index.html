@@ -18,7 +18,7 @@ if (!IOS) { var l=document.createElement('link'); l.rel='manifest'; l.href='mani
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Playfair+Display:wght@600&display=swap">
 <style>
-:root{color-scheme:light;--page:#fbe4e5;--mesh:radial-gradient(90% 45% at 100% 0,#ffdcc9 0,#ffdcc900),radial-gradient(80% 42% at 0 26%,#f8bfd3 0,#f8bfd300),radial-gradient(85% 45% at 100% 62%,#f0cdf0 0,#f0cdf000),radial-gradient(90% 40% at 10% 100%,#ffd3c4 0,#ffd3c400);--bg:#fff;--panel:#fff;--velvet:#fff7f6;--deep:#fbe8ea;--line:#ecbfc8;--ink:#3a0c18;--dim:#7d4753;--soft:#a01d3d;--main:linear-gradient(135deg,#c5365b,#861531);--onmain:#fff;--sel:#8f1836;--onsel:#fff;--hero:radial-gradient(70% 90% at 90% 0,#f59a8c 0,#f59a8c00),radial-gradient(70% 90% at 0 100%,#7d1438 0,#7d143800),linear-gradient(135deg,#dd5274,#a01d3d);--shade:0 6px 28px #a01d3d2e;--tint:rgb(255 214 0/.03);--dock:calc(80px + env(safe-area-inset-bottom));--sheet:min(44dvh,460px);--serif:"Playfair Display",Georgia,serif}
+:root{color-scheme:light;--page:#fbe4e5;--mesh:radial-gradient(90% 45% at 100% 0,#ffdcc9 0,#ffdcc900),radial-gradient(80% 42% at 0 26%,#f8bfd3 0,#f8bfd300),radial-gradient(85% 45% at 100% 62%,#f0cdf0 0,#f0cdf000),radial-gradient(90% 40% at 10% 100%,#ffd3c4 0,#ffd3c400);--bg:#fff;--panel:#fff;--velvet:#fff7f6;--deep:#fbe8ea;--line:#ecbfc8;--ink:#3a0c18;--dim:#7d4753;--soft:#a01d3d;--main:linear-gradient(135deg,#c5365b,#861531);--onmain:#fff;--sel:#8f1836;--onsel:#fff;--hero:radial-gradient(70% 90% at 90% 0,#f59a8c 0,#f59a8c00),radial-gradient(70% 90% at 0 100%,#7d1438 0,#7d143800),linear-gradient(135deg,#dd5274,#a01d3d);--shade:0 6px 28px #a01d3d2e;--tint:rgb(255 214 0/.03);--dock:calc(80px + env(safe-area-inset-bottom));--bar:102px;--chat:66px;--sheet:min(44dvh,460px);--serif:"Playfair Display",Georgia,serif}
 .big,:root.lamps{color-scheme:dark;--bg:#ffffff17;--panel:#ffffff1c;--velvet:#2c1119;--deep:#1a090e;--line:#ffffff2b;--ink:#fff4ee;--dim:#dcbab4;--soft:#ffb9a6;--sel:#fff1ea;--onsel:#4a0a18;--shade:0 6px 30px #0009;color:var(--ink)} /* --tint: yellow over everything; .03 is 3% */
 html{background:var(--page)}body{position:relative;min-height:100dvh}body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--mesh)}
 body::after{content:"";position:absolute;inset:0;background:var(--tint);pointer-events:none;z-index:60}dialog{background-image:linear-gradient(var(--tint),var(--tint))}
@@ -74,8 +74,8 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:var(--dee
     <label id="roomLabel">Room ID<input id="roomIn" maxlength="700" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Empty makes a new one"><span class="small">Both of you type the same ID. Use 6 to 12 letters or numbers that others won't guess.</span></label>
     <details id="pinBox"><summary>Add a PIN (optional)</summary><label>PIN<input id="pin" maxlength="12" inputmode="numeric" autocomplete="off" placeholder="Both of you type the same PIN"></label></details>
     <button class="main big1" id="joinBtn">Turn on camera and enter</button>
-    <button type="button" id="trial">Trial mode: see every feature</button>
     </div>
+    <button type="button" id="trial">Trial mode: see every feature</button>
     <p id="lobbyNight" hidden></p>
     <p id="lobbyMsg" role="alert" hidden></p>
     <button type="button" id="install" hidden>Install as an app</button>
@@ -172,7 +172,7 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:var(--dee
 .th{display:flex;justify-content:space-between;gap:10px;font-size:17px}.th span{font-size:14px}#tour p{font-size:15px;line-height:1.4;margin:4px 0 10px}
 .tb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#tour button{min-height:44px;padding:0 4px;font-size:14px;background:#fbe3e6;color:#3a0c18;box-shadow:none}#tour #tourNext{background:linear-gradient(135deg,#c5365b,#861531);color:#fff}
 .lit{outline:3px solid #e0607c!important;outline-offset:3px;border-radius:14px}
-.touring #toast{bottom:calc(290px + env(safe-area-inset-bottom))}.touring.big #mini{bottom:calc(270px + env(safe-area-inset-bottom))}
+#room.touring #toast{bottom:calc(290px + env(safe-area-inset-bottom))}.touring.big #mini{bottom:calc(270px + env(safe-area-inset-bottom))}
 @media(max-height:480px){.touring.big #mini{left:72px;translate:none;bottom:10px;width:calc(52vw - 100px)}#tour{left:auto;right:10px;translate:none;width:min(48vw,400px);bottom:8px;padding:9px 11px}#tour p{margin:2px 0 7px;font-size:14px}}
 dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 auto;background:var(--velvet);color:var(--ink);border:0;border-radius:30px;padding:20px 18px 0;width:min(100vw - 16px,460px);max-height:var(--sheet);overflow:auto;overscroll-behavior:contain;box-shadow:0 -4px 44px #7d143840}dialog[open]{animation:sheet .22s ease-out}dialog h2{font-size:24px;margin-bottom:10px}dialog p{margin-bottom:12px}#dlgOk{position:sticky;bottom:0;margin:10px 0 0!important;border-radius:14px;box-shadow:0 14px 0 14px var(--velvet),0 -8px 14px 4px var(--velvet)!important;margin-bottom:16px!important}dialog .card{margin-bottom:10px}dialog .card p{margin:0}dialog .card button{margin:0;width:auto}dialog button{width:100%;margin-top:8px}dialog img{width:100%;border-radius:12px;display:block}
 #snap{position:fixed;inset:0;z-index:64;display:grid;place-content:center;font:800 150px/1 Figtree,sans-serif;pointer-events:none;text-shadow:0 4px 30px #120207}
@@ -200,7 +200,7 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
 #mini:focus-within{background:rgb(28 4 12/.7)}
 .big #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
 @media(max-width:600px){.big #toast{top:calc(200px + env(safe-area-inset-top));max-width:64vw}}
-.big.calm #exitBig,.big.calm #react{display:none}.big.calm #mini:not(:focus-within):not(.drag){background:none}.big.calm #mini:not(:focus-within):not(.drag) :is(#miniForm,#grip){visibility:hidden}
+.big.calm #exitBig,.big.calm #react{display:none}
 .big .grid{display:block;padding:0;max-width:none}
 .big .stage{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
 .big .cams{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:clamp(110px,17vw,230px);grid-template-columns:1fr;padding:0;z-index:12}
@@ -257,6 +257,38 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
 :is(.mesh,#moods) button:nth-child(6n+5){background:radial-gradient(70% 70% at 80% 10%,#c5d48a,#c5d48a00),radial-gradient(80% 80% at 10% 100%,#2f4a2a,#2f4a2a00),#6f8445}
 :is(.mesh,#moods) button:nth-child(6n+6){background:radial-gradient(70% 70% at 20% 10%,#f0b6a0,#f0b6a000),radial-gradient(80% 80% at 90% 100%,#3a2452,#3a245200),#8f5570}
 .lamps .mesh button,.lamps #moods button{filter:brightness(.72)}
+/* The bar is a widget: drag it anywhere, drag its corner to resize. Chat box always at the bottom, 40% until something is said. */
+#dock{touch-action:none;-webkit-user-select:none;user-select:none;padding-top:22px;bottom:calc(var(--chat) + 14px + env(safe-area-inset-bottom))}#dock button{-webkit-touch-callout:none}
+#dockTop{position:absolute;left:0;right:46px;top:-8px;height:30px;cursor:grab}#dockTop::after{content:"";position:absolute;left:calc(50% + 23px);top:17px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--dim);opacity:.55}
+#dockSize{position:absolute;right:0;top:-12px;width:46px;height:36px;display:grid;place-items:end center;cursor:nesw-resize;color:var(--dim)}#dockSize svg{width:17px;height:17px}
+#dock.own{width:340px;transform-origin:0 0;translate:none;bottom:auto!important;transition:opacity .25s}#dock.own.two{width:216px;grid-template-columns:repeat(3,minmax(0,1fr))}#dock.own.two #dPlay{grid-column:span 2}
+#dock.own.icons button{min-height:52px}#dock.own.icons span{display:none}#dock.own.icons svg{width:32px;height:32px}#dock.own.icons #dockSize svg{width:22px;height:22px}
+#room:is(.sheeted,.popping,.touring,:has(#dlg[open])) #dock{left:50%!important;top:auto!important;translate:-50% 0!important;transform:none!important;width:min(100vw - 16px,460px)!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;padding-top:6px;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#room.big:is(.sheeted,.touring,:has(#dlg[open])) #dock{bottom:calc(46px + env(safe-area-inset-bottom))!important}#room:is(.sheeted,.popping,.touring,:has(#dlg[open])) :is(#dockTop,#dockSize){display:none}#room:is(.sheeted,.popping,.touring,:has(#dlg[open])) #dPlay{grid-column:auto!important}
+#mini{opacity:.4;transition:opacity .3s}#mini:is(.fresh,.drag,:focus-within){opacity:1}
+.big #exitBig{background:#2c1119cc}.big #mini{bottom:calc(46px + env(safe-area-inset-bottom) + var(--kb,0px))}.big #dock{bottom:calc(var(--chat) + 58px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(var(--chat) + var(--bar) + 18px + env(safe-area-inset-bottom))}
+@media not all and (min-width:900px) and (min-height:500px){
+ #room:not(.big) #mini{display:grid;gap:6px;position:fixed;z-index:62;left:50%;translate:-50% 0;bottom:calc(8px + env(safe-area-inset-bottom));width:min(100vw - 16px,460px);padding:7px;border-radius:26px;background:var(--velvet);box-shadow:var(--shade),inset 0 0 0 1px var(--line)}
+ #room:not(.big) :is(#grip,#miniHide){display:none}#room:not(.big) #miniForm{grid-template-columns:1fr auto}#room:not(.big) #miniForm :is(input,button){background:var(--bg);border:0;box-shadow:inset 0 0 0 1px var(--line);text-shadow:none;min-height:46px}#room:not(.big) #miniForm input::placeholder{color:var(--dim)}
+ #room:not(.big) #miniLog{max-height:43px;padding:0 10px;text-shadow:none;font-size:15px;line-height:21px;scrollbar-width:none}
+ #room:not(.big):is(.sheeted,.popping,.touring,:has(#dlg[open])) #mini{display:none}#room.typing:not(.big) #mini{bottom:calc(var(--kbd) + 6px)}
+ #room:not(.big):not(.sheeted):not(.touring):not(:has(#dlg[open])) .grid{padding-bottom:calc(var(--chat) + var(--bar) + 20px + env(safe-area-inset-bottom))}#room.floated:not(.big):not(.sheeted):not(.touring):not(:has(#dlg[open])) .grid{padding-bottom:calc(var(--chat) + 20px + env(safe-area-inset-bottom))}
+}
+/* short screens, like Safari with its bars showing: emojis and buttons share one line */
+@media (max-width:899px) and (min-height:500px) and (max-height:790px){
+ #room:not(.big):not(.sheeted):not(:has(#dlg[open])) .grid{display:grid;grid-template:auto minmax(110px,1fr) auto/minmax(0,1fr) auto;gap:8px}#room:not(.big) :is(.left,.cams){grid-column:1/-1}#room:not(.big) .left{display:block}#room:not(.big) .cams:not(.sized){grid-auto-rows:minmax(110px,1fr)}
+ #room:not(.big) #react{margin-right:0;overflow-x:auto;scrollbar-width:none}#room:not(.big) #react button{flex:0 0 42px}#room:not(.big) #quickbar{grid-template-columns:repeat(3,46px);gap:6px;padding-left:0}#room:not(.big) #quickbar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #room:not(.big) #miniLog{max-height:21px}.bar{padding-top:6px;padding-bottom:6px}
+}
+@media(max-height:499px){
+ #room:not(.big) #mini{left:8px;translate:none;width:calc(50vw - 14px)}#room:not(.big) #miniLog{display:none}#room:not(.big) #mini.fresh #miniLog{display:grid}
+ #dock:not(.own){left:auto;right:8px;translate:none;width:calc(50vw - 14px);bottom:calc(6px + env(safe-area-inset-bottom));padding-top:16px}#dock:not(.own) button{min-height:50px;font-size:12px}#dockTop::after{top:13px}#dockSize{top:-18px}
+ #room:not(.big):not(.sheeted):not(:has(#dlg[open])) .grid{padding-bottom:80px!important}
+ .big #dock:not(.own){right:auto;left:calc(66px + env(safe-area-inset-left));width:320px;bottom:calc(40px + env(safe-area-inset-bottom))}.big #mini{left:calc(396px + env(safe-area-inset-left));translate:none;width:min(320px,100vw - 410px);bottom:calc(40px + env(safe-area-inset-bottom) + var(--kb,0px))}
+ .big #size{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;translate:-50% 0}
+ #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
 .decoy>*:not(#calc){display:none!important}.decoy::after{display:none!important}html:has(.decoy){background:#f2f2f2}
 #calc{position:fixed;inset:0;z-index:999;background:#f2f2f2;color:#222;font:400 26px system-ui,sans-serif;display:grid;grid-template-rows:1fr auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
 #calc output{align-self:end;text-align:right;font-size:64px;padding:10px 6px;overflow:hidden}#calc div{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#calc button{min-height:68px;font:inherit;background:#fff;color:#222;border-radius:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#calc .op{background:#dfe6ee}#calc .eq{background:#4a6fa5;color:#fff}
@@ -271,7 +303,7 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
   <dialog id="dlg"><h2 id="dlgT"></h2><div id="dlgB"></div><button class="main" id="dlgOk">Close</button></dialog>
   <div id="mini"><div id="grip" title="Drag to move. Double-tap to put it back."><button type="button" id="miniNew" hidden>New message</button></div><div id="miniLog" aria-hidden="true"></div><form id="miniForm"><input id="miniIn" aria-label="Message" placeholder="Message" maxlength="500" autocomplete="off" enterkeyhint="send"><button>Send</button><button type="button" id="miniHide">Hide</button></form></div>
   <div id="tour" role="region" aria-label="Feature tour" hidden><div class="th"><b id="tourT"></b><span id="tourN"></span></div><p id="tourP"></p><div class="tb"><button id="tourX">Hide</button><button id="tourBack">Back</button><button id="tourTry">Show me</button><button class="main" id="tourNext">Next</button></div></div>
-  <div id="dock" role="toolbar" aria-label="Main buttons"><button id="dPlay" data-i="play"><span>Play</span></button><button id="mic" data-i="mic"><i id="micBar"><i></i></i><span>Mute</span></button><button id="dChat" data-i="chat"><span>Chat</span></button><button id="dFun" data-i="spark"><span>Fun</span></button><button id="mummy1" aria-label="Mummy aa gayi! Close on both phones now" data-i="run"><span>Mummy!</span></button></div>
+  <div id="dock" role="toolbar" aria-label="Main buttons"><i id="dockTop" title="Drag to move. Double-tap to put it back."></i><i id="dockSize" title="Drag to resize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M11 19H5v-6M19 5L5 19"/></svg></i><button id="dPlay" data-i="play"><span>Play</span></button><button id="mic" data-i="mic"><i id="micBar"><i></i></i><span>Mute</span></button><button id="dChat" data-i="chat"><span>Chat</span></button><button id="dFun" data-i="spark"><span>Fun</span></button><button id="mummy1" aria-label="Mummy aa gayi! Close on both phones now" data-i="run"><span>Mummy!</span></button></div>
   <button id="exitBig">Exit full screen</button>
   <div class="grid">
     <div class="left">
@@ -307,7 +339,7 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
           <a class="btn" href="https://www.netflix.com" target="_blank" rel="noopener">Open Netflix</a>
         </div>
       </div>
-      <div class="tab" id="t-more" hidden><div class="keys four"><button id="cam" aria-label="Turn camera on or off" data-i="cam"><span>Camera</span></button><button id="brb" aria-label="Be right back" data-i="away"><span>Away</span></button><button id="flip" data-i="flip"><span>Flip camera</span></button><button id="photo" data-i="photo"><span>Take a photo</span></button><button id="small2" aria-label="Smaller videos" data-i="minus"><span>Smaller</span></button><button id="big2" aria-label="Bigger videos" data-i="plus"><span>Bigger</span></button><button id="sizeReset" data-i="reset"><span>Normal size</span></button><button id="pip" data-i="float"><span>Float video</span></button><button id="saver" data-i="save"><span>Data saver</span></button><button id="fix2" data-i="sync"><span>Fix call</span></button><button id="invite3" data-i="invite"><span>Invite</span></button><button id="colours" data-i="drop"><span>Colours</span></button><button id="help" data-i="help"><span>Guide</span></button></div></div>
+      <div class="tab" id="t-more" hidden><div class="keys four"><button id="cam" aria-label="Turn camera on or off" data-i="cam"><span>Camera</span></button><button id="brb" aria-label="Be right back" data-i="away"><span>Away</span></button><button id="flip" data-i="flip"><span>Flip camera</span></button><button id="photo" data-i="photo"><span>Take a photo</span></button><button id="small2" aria-label="Smaller videos" data-i="minus"><span>Smaller</span></button><button id="big2" aria-label="Bigger videos" data-i="plus"><span>Bigger</span></button><button id="sizeReset" data-i="reset"><span>Normal size</span></button><button id="pip" data-i="float"><span>Float video</span></button><button id="saver" data-i="save"><span>Data saver</span></button><button id="fix2" data-i="sync"><span>Fix call</span></button><button id="invite3" data-i="invite"><span>Invite</span></button><button id="colours" data-i="drop"><span>Colours</span></button><button id="dockReset" data-i="reset"><span>Reset bar</span></button><button id="help" data-i="help"><span>Guide</span></button></div></div>
       <div class="tab" id="t-chat">
         <div id="log" role="log" aria-label="Chat"></div>
         <div class="chips" id="quick"></div>
@@ -336,7 +368,7 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 4.1;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 4.2;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -524,7 +556,7 @@ function hear(m){
   if (m.k==='hi') { theirName = String(m.name||'Your person').slice(0,24); $('themName').firstChild.textContent = theirName; if (!trial) store.set('ts-them-'+room,theirName); say(theirName+' is here'); if (m.s && (m.s.rev>want.rev || (m.s.rev===want.rev && role==='b'))) adopt(m.s); playPending(); send({k:'us',i:us}); chime(); }
   if (m.k==='state' && m.s && (m.s.rev>want.rev || (m.s.rev===want.rev && role==='b'))) { const old={...want}; adopt(m.s); announce(old,theirName); }
   if (m.k==='beat' && m.rev===want.rev && want.playing) { want.t = +m.t; want.at = now()-rtt/2; }
-  if (m.k==='chat') { const t=String(m.t).slice(0,500); const line=say(t,theirName,m.sec); hooks.chat(line,m,'them'); if (m.sec) toast(theirName+' sent a secret. Tap it to read.'); else if (!$('room').classList.contains('big') || $('mini').classList.contains('shut')) toast(theirName+': '+t); badge('chat'); }
+  if (m.k==='chat') { const t=String(m.t).slice(0,500); const line=say(t,theirName,m.sec); hooks.chat(line,m,'them'); if (m.sec) toast(theirName+' sent a secret. Tap it to read.'); else if (!miniSeen() && !seeing('chat')) toast(theirName+': '+t); fresh(9000); badge('chat'); }
   extra(m);
   if (m.k==='av') { theirMic = !!m.mic; show('themOff',!m.cam); }
   if (m.k==='react' && isEmoji(m.e)) { float(m.e,theirName); hooks.event('r','them',m.e); }
@@ -687,11 +719,15 @@ function say(text,who,secret){
   if (who) {
     const m=$('miniLog'), low=m.scrollHeight-m.scrollTop-m.clientHeight<30||who==='You';
     const c=p.cloneNode(true); if (secret) c.lastChild.textContent='sent a secret'; m.append(c); while (m.childElementCount>150) m.firstChild.remove();
-    if (low) m.scrollTop=1e6; else show('miniNew',true); // reading older messages: don't jump
+    if (low || !inBig()) m.scrollTop=1e6; else show('miniNew',true); // reading older messages: don't jump
   }
   return p;
 }
-const sendChat = box => e => { e.preventDefault(); const t=box.value.trim(); if (!t) return; if (!live) return toast('They need to be here to get your message.'); const m={k:'chat',t,id:Math.random().toString(36).slice(2,9),...hooks.outgoing()}; send(m); hooks.chat(say(t,'You'),m,'me'); box.value=''; };
+// The chat box lights up when something is said or touched, then rests at 40%
+let freshT; const miniSeen = () => $('mini').getClientRects().length>0;
+function fresh(ms){ const m=$('mini'); m.classList.add('fresh'); clearTimeout(freshT); freshT=setTimeout(()=>m.classList.remove('fresh'),ms); }
+$('mini').addEventListener('pointerdown',()=>fresh(5000)); new ResizeObserver(()=>{ const n=$('mini').offsetHeight; if (n && !$('mini').classList.contains('drag')) $('room').style.setProperty('--chat',(inBig()&&!$('mini').classList.contains('shut')?Math.min(n,150):inBig()?0:n)+'px'); }).observe($('mini'));
+const sendChat = box => e => { e.preventDefault(); const t=box.value.trim(); if (!t) return; if (!live) return toast('They need to be here to get your message.'); const m={k:'chat',t,id:Math.random().toString(36).slice(2,9),...hooks.outgoing()}; send(m); hooks.chat(say(t,'You'),m,'me'); box.value=''; fresh(5000); };
 $('chatForm').onsubmit = sendChat($('chatIn')); $('miniForm').onsubmit = sendChat($('miniIn'));
 $('miniHide').onclick = () => { $('miniIn').blur(); $('mini').classList.add('shut'); };
 /* The big-screen chat can be dragged anywhere. Its place is kept as a share of the free space,
@@ -790,7 +826,7 @@ function chime(){ beep(660,.15); setTimeout(()=>beep(880,.25),140); }
 const DESK = matchMedia('(min-width:900px) and (min-height:500px)'), asSheet = () => inBig() || !DESK.matches;
 const tabBtn = t => document.querySelector(`[data-tab=${t}]`), pressedTab = () => document.querySelector('[data-tab][aria-pressed=true]').dataset.tab;
 const HOME = {chat:'dChat',next:'pickVid'};
-const badge = t => { if (seeing(t) || (t==='chat' && inBig() && !$('mini').classList.contains('shut'))) return; tabBtn(t).classList.add('new'); $(HOME[t])?.classList.add('new'); };
+const badge = t => { if (seeing(t) || (t==='chat' && miniSeen())) return; tabBtn(t).classList.add('new'); $(HOME[t])?.classList.add('new'); };
 function drawSheet(){ const on=$('room').classList.contains('sheeted'), g=on&&$('side').dataset.g; $('dFun').classList.toggle('open',g==='fun'); $('dChat').classList.toggle('open',g==='chat'); $('side').classList.toggle('asSheet',asSheet()); }
 function closeSheet(){ $('room').classList.remove('sheeted'); drawSheet(); if (!$('room').hidden) calmSoon(); }
 function tabTo(t){
@@ -1035,7 +1071,7 @@ function startTrial(){
 const press = id => $(id).click();
 const TOUR = [
   ['.cams','You and them','Your live videos. The bars show who is talking. Double-tap their face to send a heart.',()=>{ float('❤️','You'); send({k:'react',e:'❤️'}); }],
-  ['#dock','The bar','Your five main buttons. While a film plays it goes faint. Tap it once to light it up, then tap what you need.',null],
+  ['#dock','The bar','Your five main buttons. Drag it anywhere, and drag its top corner to resize. While a film plays it goes faint: tap once to light it up.',null],
   ['#pickVid','Choose video','Paste a YouTube link, or let us pick one for you.',()=>surprise()],
   ['#ytForm','Play from YouTube','Copy a link in YouTube, then tap Paste. It opens on both phones.',()=>watch('aqz-KE-bpKQ'),()=>tabTo('watch')],
   ['#yb,#yf,#rate,#sync','Skip, speed and sync','Jump 10 seconds, change the speed, or bring both screens back in step.',()=>want.vid?press('rate'):surprise(),()=>tabTo('watch')],
@@ -1044,7 +1080,7 @@ const TOUR = [
   ['#queue','Up next','Videos you queue here play one after another.',()=>queue('PVGeM40dABA'),()=>tabTo('next')],
   ['.tabs','Netflix and others','You each play it in your own app. This counts you in and keeps a shared clock.',()=>{ if (want.mode!=='other') press('tabOther'); if (!want.playing) press('go'); },()=>tabTo('watch')],
   ['#react','Reactions','Tap one and it floats up on both screens.',()=>document.querySelector('#react button:nth-child(2)').click()],
-  ['#chatForm','Chat','Type, or use the quick replies above the box.',()=>{ $('chatIn').value='Hi! Can you see me?'; $('chatForm').requestSubmit(); },()=>tabTo('chat')],
+  ['#chatForm','Chat','The full chat, with quick replies. Outside the tour a small chat box stays at the bottom and lights up when a message comes.',()=>{ $('chatIn').value='Hi! Can you see me?'; $('chatForm').requestSubmit(); },()=>tabTo('chat')],
   ['#t-fun .hero','Fun','Six favourites, and Surprise us picks for you. Search or open a group for all the rest.',()=>document.querySelector('[data-fun="Touch"]')?.click(),()=>tabTo('fun')],
   ['#askQ','Us','Countdown to your next movie night, question cards, and what you have watched and rated.',()=>press('askQ'),()=>tabTo('us')],
   ['#small2,#big2','Video size','Make both faces smaller or bigger, or pinch them with two fingers.',()=>{ closeSheet(); press('small2'); setTimeout(()=>press('small2'),700); setTimeout(()=>press('sizeReset'),2200); },()=>tabTo('more')],
@@ -1118,6 +1154,38 @@ room$.addEventListener('pointerdown',()=>{ swallow = room$.classList.contains('c
 room$.addEventListener('click',e=>{ if (swallow && now()-swallow<900 && !e.target.closest('.cams')) { e.stopPropagation(); e.preventDefault(); } else if (room$.classList.contains('calm')) calmSoon(); swallow=0; },true);
 $('dock').addEventListener('focusin',e=>{ if (e.target.matches(':focus-visible')) calmSoon(); });
 drawSheet();
+
+/* The bar as a widget. Its place is a share of the free space, kept apart for the page and full screen. */
+const dock=$('dock'), pin2=()=>room$.matches('.sheeted,.popping,.touring')||$('dlg').open; let docks={page:null,big:null};
+try { const d=JSON.parse(store.get('ts-dock'))||{}; for (const k in docks) if (d[k]&&[d[k].x,d[k].y].every(n=>n>=0&&n<=1)&&d[k].k>=.6&&d[k].k<=1.8) docks[k]={x:+d[k].x,y:+d[k].y,k:+d[k].k}; } catch {}
+const mode = () => inBig()?'big':'page', view = () => [document.documentElement.clientWidth,innerHeight];
+function placeDock(){
+  const d=docks[mode()], [W,H]=view(); dock.classList.toggle('own',!!d); room$.classList.toggle('floated',!!d);
+  if (!d) { dock.classList.remove('two','icons'); dock.style.cssText=''; return; }
+  let k=d.k; dock.classList.toggle('icons',k<.82); const two=340*k>W-8; dock.classList.toggle('two',two); if (two) k=Math.min(k,(W-12)/216);
+  if (pin2()) return; const w=dock.offsetWidth*k, h=dock.offsetHeight*k; k=Math.min(k,(H-12)/dock.offsetHeight);
+  Object.assign(dock.style,{transform:`scale(${k})`,left:4+d.x*Math.max(0,W-w-8)+'px',top:14+d.y*Math.max(0,H-h-20)+'px'});
+}
+function setDock(l,b,k){ // left edge and bottom edge on screen, and size
+  const [W,H]=view(), m=mode(); docks[m]={x:docks[m]?.x??0,y:docks[m]?.y??0,k:hold(k,.6,1.7)}; placeDock(); const q=dock.getBoundingClientRect(), f=(n,a)=>a>0?hold(n/a,0,1):0;
+  docks[m].x=f(l-4,W-q.width-8); docks[m].y=f(b-q.height-14,H-q.height-20); placeDock();
+}
+const keepDock = () => { if (!trial) store.set('ts-dock',JSON.stringify(docks)); };
+const homeDock = () => { docks[mode()]=null; placeDock(); keepDock(); };
+{
+  let q=null, moved=0, tapAt=0, pinch=null; const kNow=r=>docks[mode()]?.k??hold(r.width/340,.6,1.7), far=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  dock.addEventListener('pointerdown',e=>{ if (pin2()||!e.isPrimary) return; const r=dock.getBoundingClientRect(); q={x:e.clientX,y:e.clientY,l:r.left,b:r.bottom,k:kNow(r),size:!!e.target.closest('#dockSize'),top:e.target.id==='dockTop',id:e.pointerId,on:false}; });
+  addEventListener('pointermove',e=>{ if (!q||e.pointerId!==q.id) return; const dx=e.clientX-q.x, dy=e.clientY-q.y; if (!q.on) { if (Math.hypot(dx,dy)<8) return; q.on=true; try { dock.setPointerCapture(q.id); } catch {} } calmSoon(); if (q.size) setDock(q.l,q.b,q.k+(dx-dy)/300); else setDock(q.l+dx,q.b+dy,q.k); });
+  const end=()=>{ if (!q) return; if (q.on) { moved=now(); keepDock(); } else if (q.top) { if (now()-tapAt<400) { homeDock(); tapAt=0; } else tapAt=now(); } q=null; };
+  addEventListener('pointerup',end); addEventListener('pointercancel',end);
+  dock.addEventListener('click',e=>{ if (now()-moved<350) { e.stopPropagation(); e.preventDefault(); } },true); // a drag is not a press
+  dock.addEventListener('touchstart',e=>{ if (e.touches.length===2&&!pin2()) { const r=dock.getBoundingClientRect(); q=null; pinch={d:far(e)||1,k:kNow(r),l:r.left,b:r.bottom}; e.preventDefault(); } },{passive:false});
+  dock.addEventListener('touchmove',e=>{ if (pinch&&e.touches.length===2) { e.preventDefault(); setDock(pinch.l,pinch.b,pinch.k*far(e)/pinch.d); } },{passive:false});
+  for (const t of ['touchend','touchcancel']) dock.addEventListener(t,()=>{ if (pinch) { pinch=null; moved=now(); keepDock(); } });
+  dock.addEventListener('gesturestart',e=>e.preventDefault());
+  $('dockReset').onclick=()=>{ docks={page:null,big:null}; closeSheet(); placeDock(); keepDock(); toast('The bar is back in its place'); };
+  new MutationObserver(placeDock).observe(room$,{attributes:true,attributeFilter:['class']}); new MutationObserver(placeDock).observe($('dlg'),{attributes:true,attributeFilter:['open']}); addEventListener('resize',placeDock); placeDock();
+}
 let lastTap=0;
 $('them').parentElement.addEventListener('click',e=>{ if (!live||e.target.closest('button')) return; if (now()-lastTap<350) { float('❤️','You'); send({k:'react',e:'❤️'}); hooks.event('r','me','❤️'); lastTap=0; } else lastTap=now(); });
 if (room) loadUs(); else drawUs();
