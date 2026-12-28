@@ -42,17 +42,18 @@ video{display:block;width:100%;height:100%;object-fit:cover;background:var(--dee
 </style>
 </head>
 <body>
+<style id="themeCss"></style><script>try{document.getElementById("themeCss").textContent=localStorage.getItem("ts-theme-css")||""}catch(e){}</script>
 
 <style>
 #lobby{min-height:100dvh;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
 #lobby svg{width:100%;height:clamp(210px,38vh,400px);display:block}
-#lobby form{width:100%;padding-inline:max(24px,calc(50% - 220px))!important;margin:-1px 0 0;background:linear-gradient(#fff,#fff6f5);padding:26px 0 calc(30px + env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start}
+#lobby form{width:100%;padding-inline:max(24px,calc(50% - 220px))!important;margin:-1px 0 0;background:var(--panelbg,linear-gradient(#fff,#fff6f5));padding:26px 0 calc(30px + env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start}
 #lobby h1{font-size:clamp(36px,9vw,52px)}
 #lobby label{font-weight:600;display:grid;gap:6px}
 #lobbyMsg{color:#fff;background:#8f1836;padding:12px 14px;border-radius:18px}
 .small{font-size:14px}
 #lobby summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline}
-#fields{display:grid;gap:14px}.big1{min-height:66px;font-size:20px;border-radius:24px}#lobby input{min-height:58px;border-radius:20px;margin-top:2px}#lobby form{text-wrap:pretty}#lobby h1{color:#3a0c18}.lamps #lobby h1{color:var(--ink)}.link{background:none;box-shadow:none;text-decoration:underline;color:var(--dim)}#lobby.quick{grid-template-rows:1fr auto}#lobby.quick svg{height:100%;min-height:210px}
+#fields{display:grid;gap:14px}.big1{min-height:66px;font-size:20px;border-radius:24px}#lobby input{min-height:58px;border-radius:20px;margin-top:2px}#lobby form{text-wrap:pretty}.link{background:none;box-shadow:none;text-decoration:underline;color:var(--dim)}#lobby.quick{grid-template-rows:1fr auto}#lobby.quick svg{height:100%;min-height:210px}
 </style>
 <main id="lobby">
   <svg viewBox="0 0 800 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -306,7 +307,7 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
           <a class="btn" href="https://www.netflix.com" target="_blank" rel="noopener">Open Netflix</a>
         </div>
       </div>
-      <div class="tab" id="t-more" hidden><div class="keys four"><button id="cam" aria-label="Turn camera on or off" data-i="cam"><span>Camera</span></button><button id="brb" aria-label="Be right back" data-i="away"><span>Away</span></button><button id="flip" data-i="flip"><span>Flip camera</span></button><button id="photo" data-i="photo"><span>Take a photo</span></button><button id="small2" aria-label="Smaller videos" data-i="minus"><span>Smaller</span></button><button id="big2" aria-label="Bigger videos" data-i="plus"><span>Bigger</span></button><button id="sizeReset" data-i="reset"><span>Normal size</span></button><button id="pip" data-i="float"><span>Float video</span></button><button id="saver" data-i="save"><span>Data saver</span></button><button id="fix2" data-i="sync"><span>Fix call</span></button><button id="invite3" data-i="invite"><span>Invite</span></button><button id="help" data-i="help"><span>Guide</span></button></div></div>
+      <div class="tab" id="t-more" hidden><div class="keys four"><button id="cam" aria-label="Turn camera on or off" data-i="cam"><span>Camera</span></button><button id="brb" aria-label="Be right back" data-i="away"><span>Away</span></button><button id="flip" data-i="flip"><span>Flip camera</span></button><button id="photo" data-i="photo"><span>Take a photo</span></button><button id="small2" aria-label="Smaller videos" data-i="minus"><span>Smaller</span></button><button id="big2" aria-label="Bigger videos" data-i="plus"><span>Bigger</span></button><button id="sizeReset" data-i="reset"><span>Normal size</span></button><button id="pip" data-i="float"><span>Float video</span></button><button id="saver" data-i="save"><span>Data saver</span></button><button id="fix2" data-i="sync"><span>Fix call</span></button><button id="invite3" data-i="invite"><span>Invite</span></button><button id="colours" data-i="drop"><span>Colours</span></button><button id="help" data-i="help"><span>Guide</span></button></div></div>
       <div class="tab" id="t-chat">
         <div id="log" role="log" aria-label="Chat"></div>
         <div class="chips" id="quick"></div>
@@ -335,7 +336,7 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 4;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 4.1;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -772,7 +773,7 @@ $('invite').onclick = $('invite2').onclick = $('invite3').onclick = invite;
 
 
 /* ---- Icons for the compact buttons ---- */
-const ICON = {lamp:'<path d="M8 4h8l4 9H4zM12 13v7M8 20h8"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v4M17 18h4"/>',add:'<path d="M4 6h11M4 11h11M4 16h6M17 13v7M13.500 16.500h7"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',back:'<path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/>',fwd:'<path d="M13 6l7 6-7 6zM4 6l7 6-7 6z"/>',speed:'<path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/>',sync:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',cam:'<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-4v10l-6-4z"/>',away:'<path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1a2.500 2.500 0 0 1 0 5h-1M9 3v3M13 3v3"/>',minus:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 12h6"/>',plus:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 12h6M12 9v6"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="3.5"/>',chat:'<path d="M4 5h16v11H10l-4 4v-4H4z"/>',run:'<path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4"/>',flip:'<path d="M4 9h15l-4-4M20 15H5l4 4"/>',photo:'<path d="M4 7h16v12H4zM9 7l1.500-3h3L15 7"/><circle cx="12" cy="13" r="3"/>',reset:'<path d="M4 5h16v14H4zM8 12h8"/>',float:'<path d="M4 5h16v14H4zM12 12h6v5h-6z"/>',save:'<path d="M12 4v10M8 10l4 4 4-4M5 19h14"/>',invite:'<circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17h.01"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>'};
+const ICON = {lamp:'<path d="M8 4h8l4 9H4zM12 13v7M8 20h8"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v4M17 18h4"/>',add:'<path d="M4 6h11M4 11h11M4 16h6M17 13v7M13.500 16.500h7"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',back:'<path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/>',fwd:'<path d="M13 6l7 6-7 6zM4 6l7 6-7 6z"/>',speed:'<path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/>',sync:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',cam:'<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-4v10l-6-4z"/>',away:'<path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1a2.500 2.500 0 0 1 0 5h-1M9 3v3M13 3v3"/>',minus:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 12h6"/>',plus:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 12h6M12 9v6"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="3.5"/>',chat:'<path d="M4 5h16v11H10l-4 4v-4H4z"/>',run:'<path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4"/>',flip:'<path d="M4 9h15l-4-4M20 15H5l4 4"/>',photo:'<path d="M4 7h16v12H4zM9 7l1.500-3h3L15 7"/><circle cx="12" cy="13" r="3"/>',reset:'<path d="M4 5h16v14H4zM8 12h8"/>',float:'<path d="M4 5h16v14H4zM12 12h6v5h-6z"/>',save:'<path d="M12 4v10M8 10l4 4 4-4M5 19h14"/>',invite:'<circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17h.01"/>',drop:'<path d="M12 3s7 7.500 7 12a7 7 0 0 1-14 0c0-4.500 7-12 7-12z"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>'};
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[b.dataset.i]}</svg>`));
 
 /* ---- Small helpers ---- */
@@ -808,7 +809,7 @@ addEventListener('keydown',e=>{ if (e.key!=='Escape'||$('room').hidden) return; 
 DESK.addEventListener('change',()=>{ if (!asSheet()) $('room').classList.remove('sheeted'); drawSheet(); });
 if (window.visualViewport) { const kb=()=>{ const v=visualViewport, k=Math.max(0,innerHeight-v.height-v.offsetTop), on=k>80&&/INPUT|TEXTAREA/.test(document.activeElement?.tagName); $('room').classList.toggle('typing',on); $('room').style.setProperty('--kbd',(on?k:0)+'px'); }; visualViewport.addEventListener('resize',kb); visualViewport.addEventListener('scroll',kb); }
 function guide(){ store.set('ts-guide','1'); popup('Quick guide',[el('p',{textContent:'1. Tap Choose video. Paste a YouTube link, or pick from For you. It plays on both phones.'}),el('p',{textContent:'2. Either of you can pause or skip. It happens on both phones.'}),el('p',{textContent:'3. While a film plays, the bottom bar goes faint. Tap it once to bring the buttons back, then tap what you need.'})],'Got it'); }
-$('help').onclick = guide;
+$('help').onclick = guide; $('colours').onclick = async () => { await loadFun(); hooks.colours?.(); };
 
 /* ---- Fix connection ---- */
 async function fix(){
