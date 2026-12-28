@@ -710,7 +710,7 @@ setInterval(()=>{
   $('micBar').firstChild.style.transform = `scaleX(${a})`;
   $('micText').textContent = !micOn ? 'You are muted' : audioCtx.state!=='running' ? 'Tap to start meter' : 'Your mic';
 },100);
-addEventListener('pointerdown',()=>{ if (audioCtx && audioCtx.state!=='running') audioCtx.resume?.(); });
+addEventListener('pointerdown',()=>{ if (audioCtx && audioCtx.state!=='running' && audioCtx.state!=='closed') audioCtx.resume?.(); });
 async function invite(){
   if (trial) return tell('This is the trial. Tap Leave, then enter your real room to invite them.');
   const url = location.href;
