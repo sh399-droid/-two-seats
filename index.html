@@ -289,6 +289,16 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
  .big #size{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;translate:-50% 0}
  #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
+/* The lamp cord: pull it down and the lamps come on, on both phones. Pull again for full light. A tap works too. */
+.cord,#lamp1.cord{position:relative;width:48px;height:52px;min-height:52px;padding:0!important;background:none;box-shadow:none;overflow:visible;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab;color:var(--soft)}
+#room .cord svg{position:absolute;left:11px;top:-2px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.lamps #room .cord svg{fill:#ffc06a55}
+.cord i{position:absolute;left:29px;top:15px;width:2px;height:calc(22px + var(--p,0px));background:currentColor;transform-origin:top;pointer-events:none;transition:height .45s cubic-bezier(.3,1.9,.5,1)}.cord i::after{content:"";position:absolute;left:-6px;bottom:-13px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9bd,#e0a24a 60%,#b9783a);box-shadow:0 1px 4px #0006}
+.cord.held i{transition:none}.cord.set i::after{box-shadow:0 0 0 4px #ffc06a66,0 0 16px #ffb25c}.cord.swing i{animation:swing 1.6s ease-in-out}@keyframes swing{0%,100%{rotate:0deg}20%{rotate:14deg}45%{rotate:-10deg}70%{rotate:6deg}85%{rotate:-3deg}}
+.bar:has(.held){position:relative;z-index:62}#cord2{display:none}.big #cord2{display:block;position:absolute;left:calc(172px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:13;color:#ffd9a0;filter:drop-shadow(0 1px 3px #000)}.big.calm #cord2,.big.sheeted #cord2{display:none}
+/* While a video plays the lamps step aside, so nothing sits on or above the film */
+.lamps #lamps{transition:height .5s,opacity .4s}.lamps #room.playing #lamps,.lamps #room.big.playing .glow{opacity:0!important}.lamps #room.playing:not(.big) #lamps{height:0;overflow:hidden}
+.lamps.lighting #lamps svg{animation:lighting .7s linear}@keyframes lighting{0%{filter:brightness(.25)}18%{filter:brightness(1.3)}26%{filter:brightness(.35)}48%{filter:brightness(1.4)}58%{filter:brightness(.7)}100%{filter:none}}
+@media(prefers-reduced-motion:reduce){.cord.swing i,.lamps.lighting #lamps svg{animation:none}}
 .decoy>*:not(#calc){display:none!important}.decoy::after{display:none!important}html:has(.decoy){background:#f2f2f2}
 #calc{position:fixed;inset:0;z-index:999;background:#f2f2f2;color:#222;font:400 26px system-ui,sans-serif;display:grid;grid-template-rows:1fr auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
 #calc output{align-self:end;text-align:right;font-size:64px;padding:10px 6px;overflow:hidden}#calc div{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#calc button{min-height:68px;font:inherit;background:#fff;color:#222;border-radius:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#calc .op{background:#dfe6ee}#calc .eq{background:#4a6fa5;color:#fff}
@@ -297,12 +307,13 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
 <main id="room" hidden>
   <div class="glow" id="glowMe"></div><div class="glow" id="glowThem"></div>
   <div id="lamps"><svg viewBox="0 0 78 100" aria-hidden="true"><ellipse cx="39" cy="96" rx="19" ry="4" fill="#5a3a22"/><path d="M36 52h6l2 42H34z" fill="#8a5a33"/><circle cx="39" cy="68" r="7" fill="#7a4c2a"/><path d="M22 8h34l16 44H6z" fill="#ffc06a"/><path d="M29 8h20l8 44H21z" fill="#ffdf9f"/><path d="M22 8h34M6 52h66" stroke="#b9783a" stroke-width="3" stroke-linecap="round"/></svg><span>Two Seats</span><svg viewBox="0 0 78 100" aria-hidden="true"><ellipse cx="39" cy="96" rx="19" ry="4" fill="#5a3a22"/><path d="M36 52h6l2 42H34z" fill="#8a5a33"/><circle cx="39" cy="68" r="7" fill="#7a4c2a"/><path d="M22 8h34l16 44H6z" fill="#ffc06a"/><path d="M29 8h20l8 44H21z" fill="#ffdf9f"/><path d="M22 8h34M6 52h66" stroke="#b9783a" stroke-width="3" stroke-linecap="round"/></svg></div>
-  <div class="bar"><h2>Two Seats</h2><span id="status" role="status">Connecting</span><button id="lamp1" data-i="lamp" aria-label="Lights down" aria-pressed="false"></button><button id="invite">Invite</button><button id="leave">Leave</button></div>
+  <div class="bar"><h2>Two Seats</h2><span id="status" role="status">Connecting</span><button id="lamp1" class="cord" data-i="lamp" aria-label="Lights down" aria-pressed="false"><i></i></button><button id="invite">Invite</button><button id="leave">Leave</button></div>
   <div id="hearts" aria-hidden="true"></div>
   <div id="toast" role="status" hidden></div><div id="snap" hidden></div>
   <dialog id="dlg"><h2 id="dlgT"></h2><div id="dlgB"></div><button class="main" id="dlgOk">Close</button></dialog>
   <div id="mini"><div id="grip" title="Drag to move. Double-tap to put it back."><button type="button" id="miniNew" hidden>New message</button></div><div id="miniLog" aria-hidden="true"></div><form id="miniForm"><input id="miniIn" aria-label="Message" placeholder="Message" maxlength="500" autocomplete="off" enterkeyhint="send"><button>Send</button><button type="button" id="miniHide">Hide</button></form></div>
   <div id="tour" role="region" aria-label="Feature tour" hidden><div class="th"><b id="tourT"></b><span id="tourN"></span></div><p id="tourP"></p><div class="tb"><button id="tourX">Hide</button><button id="tourBack">Back</button><button id="tourTry">Show me</button><button class="main" id="tourNext">Next</button></div></div>
+  <button id="cord2" class="cord" data-i="lamp" aria-label="Lights down" aria-pressed="false"><i></i></button>
   <div id="dock" role="toolbar" aria-label="Main buttons"><i id="dockTop" title="Drag to move. Double-tap to put it back."></i><i id="dockSize" title="Drag to resize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M11 19H5v-6M19 5L5 19"/></svg></i><button id="dPlay" data-i="play"><span>Play</span></button><button id="mic" data-i="mic"><i id="micBar"><i></i></i><span>Mute</span></button><button id="dChat" data-i="chat"><span>Chat</span></button><button id="dFun" data-i="spark"><span>Fun</span></button><button id="mummy1" aria-label="Mummy aa gayi! Close on both phones now" data-i="run"><span>Mummy!</span></button></div>
   <button id="exitBig">Exit full screen</button>
   <div class="grid">
@@ -368,7 +379,7 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 5;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 5.1;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -591,7 +602,7 @@ function draw(){
   const o = want.mode==='other';
   $('tabYt').setAttribute('aria-pressed',!o); $('tabOther').setAttribute('aria-pressed',o);
   show('paneYt',!o); show('paneOther',o); show('other',o); show('empty',!o&&!want.vid);
-  $('go').textContent = want.playing ? 'Pause both' : 'Count us in: 3, 2, 1'; drawDock(); if (!want.playing) calmSoon();
+  $('go').textContent = want.playing ? 'Pause both' : 'Count us in: 3, 2, 1'; drawDock(); $('room').classList.toggle('playing',want.playing&&want.mode!=='other'); if (!want.playing) calmSoon();
   tick();
 }
 let beeped = null;
@@ -1026,7 +1037,7 @@ function flare(who){ const g=$(who==='me'?'glowMe':'glowThem'); g.classList.remo
 function extra(m){
   if (hooks.msg[m.k]) return hooks.msg[m.k](m);
   if (m.k==='us') merge(m.i);
-  if (m.k==='lamps') { lamps(!!m.on); toast(theirName+(m.on?' turned the lights down':' turned the lights up')); }
+  if (m.k==='lamps') { lamps(!!m.on); tugCords(); toast(theirName+(m.on?' turned the lights down':' turned the lights up')); }
   if (m.k==='mummy') return mummy(false);
   if (m.k==='bye') { lost(true); $('waitText').textContent=theirName+' left'; toast(theirName+' left'); }
   if (m.k==='ready') { ready.them=!!m.on; if (m.on&&!ready.me) toast(theirName+' is ready. Tap Ready when you are.'); checkReady(); }
@@ -1086,7 +1097,7 @@ const TOUR = [
   ['#small2,#big2','Video size','Make both faces smaller or bigger, or pinch them with two fingers.',()=>{ closeSheet(); press('small2'); setTimeout(()=>press('small2'),700); setTimeout(()=>press('sizeReset'),2200); },()=>tabTo('more')],
   ['#cam,#brb','Camera and Away','Away pauses the film and turns your mic and camera off until you are back.',()=>{ press('brb'); setTimeout(()=>away&&press('brb'),2500); },()=>tabTo('more')],
   ['#bigYt','Full screen','The film fills the screen. Drag the chat by its white bar.',()=>press('bigYt')],
-  ['#lamp1','Lights down','Dark and cosy, on both phones. The left lamp is you and the right one is them. Each glows when that person talks.',()=>press('lamp1')],
+  ['#lamp1','The lamp cord','Pull it down and let go: lights down and lamps on, on both phones. Pull again for full light. The left lamp is you, the right one is them, and each glows when that person talks. They step aside while a video plays.',()=>press('lamp1')],
   ['#mummy1','Mummy aa gayi!','Someone walked in? This ends the call and turns both phones into a calculator. If the bar is faint, tap it twice. Hold = for two seconds to come back.',null],
   ['#leave','That is everything','Tap Finish to leave the trial, then enter your real room together.',null]];
 let step = 0;
@@ -1105,11 +1116,23 @@ $('tourX').onclick = () => { show('tour',false); $('room').classList.remove('tou
 /* Lights down, for both of you at once */
 function lamps(on){
   document.documentElement.classList.toggle('lamps',on); document.querySelector('meta[name=theme-color]').content = on?'#100709':'#fbe4e5';
-  for (const b of ['lamp1','lamp2']) { $(b).setAttribute('aria-pressed',on); $(b).setAttribute('aria-label',on?'Lights up':'Lights down'); }
+  for (const b of ['lamp1','lamp2','cord2']) { $(b).setAttribute('aria-pressed',on); $(b).setAttribute('aria-label',on?'Lights up':'Lights down'); }
+  if (on) { const r=document.documentElement; r.classList.add('lighting'); setTimeout(()=>r.classList.remove('lighting'),750); }
   if (!trial) store.set('ts-lamps',on?'1':'');
 }
 const lit = () => document.documentElement.classList.contains('lamps');
-$('lamp1').onclick = $('lamp2').onclick = () => { lamps(!lit()); send({k:'lamps',on:lit()}); toast(lit()?'Lights down':'Lights up'); if (inBig()) calmSoon(); };
+const flick = () => { lamps(!lit()); send({k:'lamps',on:lit()}); toast(lit()?'Lights down':'Lights up'); if (inBig()) calmSoon(); };
+$('lamp2').onclick = flick;
+/* pulls every cord on this screen by itself: for a tap, and when the other person pulls theirs */
+function tugCords(){ document.querySelectorAll('.cord').forEach(c=>{ c.style.setProperty('--p','34px'); setTimeout(()=>c.style.setProperty('--p','0px'),170); }); }
+for (const c of document.querySelectorAll('.cord')) {
+  let y0=null, armed=false, moved=0; const put=(p)=>c.style.setProperty('--p',p+'px');
+  c.addEventListener('pointerdown',e=>{ y0=e.clientY; armed=false; c.classList.add('held'); try { c.setPointerCapture(e.pointerId); } catch {} });
+  c.addEventListener('pointermove',e=>{ if (y0===null) return; const d=Math.max(0,e.clientY-y0); put(Math.min(110,d<60?d:60+(d-60)*.4)); const a=d>38; if (a!==armed) { armed=a; c.classList.toggle('set',a); if (a) { beep(1500,.02); try { navigator.vibrate?.(18); } catch {} } } if (d>6) calmSoon(); });
+  const end=go=>e=>{ if (y0===null) return; const d=e.clientY-y0; y0=null; c.classList.remove('held','set'); put(0); if (d>8) moved=now(); if (go&&armed) { beep(950,.03); flick(); } armed=false; };
+  c.addEventListener('pointerup',end(true)); c.addEventListener('pointercancel',end(false));
+  c.onclick=()=>{ if (now()-moved<400) return; tugCords(); flick(); };
+}
 if (store.get('ts-lamps')) lamps(true);
 
 /* Size of the two faces, kept apart for the normal page (share of the space there) and big screen
