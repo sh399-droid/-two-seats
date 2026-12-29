@@ -32,23 +32,24 @@ document.head.append(el('style',{textContent:`
 #sofaTop{display:none}.sofa:has(#wait[hidden]) #sofaTop{display:block;position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:26px;overflow:hidden}#sofaTop::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:24%;background:${url(BLANKET)} bottom/100% 100% no-repeat}
 #sofaTop i{position:absolute;inset:-40px 0 0}#sofaTop i.rain{background:repeating-linear-gradient(100deg,#fff0 0 26px,#ffffff30 26px 27px,#fff0 27px 44px);animation:srain .5s linear infinite;height:62%}@keyframes srain{from{transform:translate(8px,-40px)}to{transform:translate(0,0)}}
 #sofaTop i.stars{background:radial-gradient(circle at 22% 24%,#fff 0 1.5px,#0000 2.5px),radial-gradient(circle at 48% 16%,#fff 0 1.5px,#0000 2.5px),radial-gradient(circle at 70% 30%,#fff 0 1.5px,#0000 2.5px);animation:stw 2.6s ease-in-out infinite alternate}@keyframes stw{from{opacity:.15}}
-#sofaTop em{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#ffb86a99,#ff7a9a33 45%,#0000 75%);opacity:0;transition:opacity .6s}#sofaTop.warm em{opacity:1}#sofaTop.half em{opacity:.35}#sofaTop span{position:absolute;left:50%;top:10px;translate:-50% 0;background:#1c040cb3;color:#fff;border-radius:14px;padding:5px 12px;font:600 14px/1.25 Figtree,sans-serif;text-align:center;white-space:nowrap}#sofaTop span:empty{display:none}
+#sofaTop em{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#ffb86a99,#ff7a9a33 45%,#0000 75%);opacity:0;transition:opacity .6s}#sofaTop.warm em{opacity:1}#sofaTop.half em{opacity:.35}#sofaTop span{position:absolute;left:50%;top:10px;translate:-50% 0;background:#1c040cb3;color:#fff;border-radius:14px;padding:5px 12px;font:600 14px/1.25 Figtree,sans-serif;text-align:center;white-space:nowrap}#sofaTop span:empty{display:none}#sofaTop button{position:absolute;right:8px;top:8px;width:40px;min-height:40px;padding:0;border-radius:50%;background:#1c040c99;color:#fff;box-shadow:none;pointer-events:auto;transition:opacity .25s}.calm #sofaTop button{opacity:0;pointer-events:none}
 #room.sofa.big #size{position:absolute;top:calc(100% + 6px);right:0}@media(max-height:499px){#room.sofa.big #size{position:fixed;right:auto;top:calc(10px + env(safe-area-inset-top))}}
 #dlg .sofaPick{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dlg .sofaPick button{min-height:104px;border-radius:22px;background-size:cover;background-position:center;color:#fff;flex-direction:column;justify-content:flex-end;gap:2px;padding:8px;font:600 15px/1.15 var(--serif);text-shadow:0 1px 6px #000,0 0 2px #000}#dlg .sofaPick button.on{outline:3px solid var(--soft);outline-offset:-3px}#dlg .sofaPick small{font:500 12.5px/1.2 Figtree,sans-serif}
 .dn{display:grid;gap:6px}.dn div{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;padding:8px 10px;border-radius:16px;color:var(--dim)}.dn div b{font-size:22px}.dn .now{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-weight:600}.dn .was{opacity:.5}
 #sleep{position:fixed;inset:0;z-index:69;background:#030102;color:#c99a78;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;touch-action:none}#sleep h2{font-size:52px;opacity:.55;font-variant-numeric:tabular-nums}#sleep .beat{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#a6483f66,#a6483f00 70%);animation:sbeat 5.5s ease-in-out infinite}@keyframes sbeat{50%{transform:scale(1.7)}}#sleep p{margin:0;opacity:.6;font-size:16px}
 #sleep .sc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:330px;transition:opacity 1s}#sleep .sc button{background:#ffffff12;color:#e0b796;box-shadow:inset 0 0 0 1px #ffffff1f;padding:0 14px}#sleep .sc button.on{background:#e0b796;color:#241207}#sleep.deep .sc{opacity:0;pointer-events:none}#sleep.deep h2{opacity:.2}#sleep.deep p{opacity:.28}
 @media(max-height:499px){#sleep .beat{display:none}}@media(prefers-reduced-motion:reduce){#sofaTop i,#sleep .beat{animation:none}}`}));
-const top=el('div',{id:'sofaTop'}), fxI=el('i'), hint=el('span'); top.append(el('em'),fxI,hint); cams.append(top);
+const top=el('div',{id:'sofaTop'}), fxI=el('i'), hint=el('span'); const off=el('button',{type:'button',textContent:'✕',onclick:()=>{ setSofa(''); toast('Back to two pictures'); }}); off.setAttribute('aria-label','Back to two pictures'); top.append(el('em'),fxI,hint,off); cams.append(top);
 let scene=''; const [camT,camM]=cams.querySelectorAll('.cam');
 function setSofa(k,tell){
   scene=Object.hasOwn(SOFA,k)?k:''; room.classList.toggle('sofa',!!scene); room.classList.toggle('sofaOne',scene==='one');
   const meL=X.trial||X.role==='a'; room.classList.toggle('sofaL',meL); camM.classList.toggle('onL',meL); camT.classList.toggle('onL',!meL); // the same person sits on the left on both phones
-  if (scene) { room.style.setProperty('--scene',url(svgOf(scene))); room.style.setProperty('--tone',SOFA[scene].tone); fxI.className=SOFA[scene].fx||''; } hint.textContent=''; if (!X.trial) store.set('ts-sofa',scene); dispatchEvent(new Event('resize'));
-  if (tell) send({k:'sofa',s:scene}); if (scene&&tell) { hint.textContent='Lean towards the middle'; setTimeout(()=>{ if (hint.textContent==='Lean towards the middle') hint.textContent=''; },6000); }
+  if (scene) { room.style.setProperty('--scene',url(svgOf(scene))); room.style.setProperty('--tone',SOFA[scene].tone); fxI.className=SOFA[scene].fx||''; } hint.textContent=''; dispatchEvent(new Event('resize'));
+  if (tell&&scene) send({k:'sofa',s:scene}); if (scene&&tell) { hint.textContent='Lean towards the middle'; setTimeout(()=>{ if (hint.textContent==='Lean towards the middle') hint.textContent=''; },6000); }
 }
-function sofaCard(){ if (!need()) return; popup('Same sofa',[P('Your two cameras become one picture, so you look like you are sitting together. It stays while you watch.'),el('div',{className:'sofaPick'},...Object.entries(SOFA).map(([k,s])=>{ const b=B(s.name,()=>{ setSofa(k,true); close(); X.closeSheet(); },scene===k?'on':''); b.append(el('small',{textContent:s.about})); b.style.backgroundImage=`linear-gradient(#0000 30%,#000a),${url(svgOf(k))}`; return b; })),...(scene?[B('Back to two pictures',()=>{ setSofa('',true); close(); })]:[]),P('Both hold a finger on the picture to snuggle. It takes a photo of you together.')]); }
-hooks.msg.sofa = m => { const k=S(m.s,8), was=scene; if (k===scene) return; setSofa(k); toast(scene?`${X.them} moved you both to: ${SOFA[scene].name}`:was?`${X.them} went back to two pictures`:''); };
+function sofaCard(){ if (!need()) return; popup('Same sofa',[P('Your two cameras become one picture, so you look like you are sitting together. It is up to you: they are asked first, and either of you can go back any time.'),el('div',{className:'sofaPick'},...Object.entries(SOFA).map(([k,s])=>{ const b=B(s.name,()=>{ setSofa(k,true); close(); X.closeSheet(); },scene===k?'on':''); b.append(el('small',{textContent:s.about})); b.style.backgroundImage=`linear-gradient(#0000 30%,#000a),${url(svgOf(k))}`; return b; })),...(scene?[B('Back to two pictures',()=>{ setSofa(''); close(); })]:[]),P('Both hold a finger on the picture to snuggle. It takes a photo of you together.')]); }
+// always a choice: the other phone is asked, never switched. Once you are both on it, a new backdrop follows along
+hooks.msg.sofa = m => { const k=S(m.s,8); if (!Object.hasOwn(SOFA,k)||k===scene) return; if (scene) { setSofa(k); toast(`${X.them} picked ${SOFA[k].name}`); } else offer(`${X.them} saved you a seat on the sofa`,'Sit',()=>setSofa(k)); };
 /* both hold the picture: warm light, then a photo */
 let holdMe=false, holdThem=false, snug=0, last=0;
 const snuggle=()=>{ top.classList.toggle('half',holdMe!==holdThem); top.classList.toggle('warm',holdMe&&holdThem); hint.textContent=holdMe&&holdThem?'Closer...':holdThem?`${X.them} is holding. Hold too`:holdMe?`Waiting for ${X.them} to hold`:''; clearTimeout(snug); if (holdMe&&holdThem) { X.beep(70,.1); setTimeout(()=>X.beep(58,.12),160); snug=setTimeout(()=>{ if (holdMe&&holdThem&&performance.now()-last>8000) { last=performance.now(); if (X.trial||X.role==='a') X.press('photo'); } },1300); } };
@@ -83,11 +84,11 @@ let D=null; const GAME=[['carry','Carry the heart'],['draw','Draw together'],['h
 const film=()=>X.RECS[D.f], sameLike=()=>X.RECS.map((r,i)=>[r,i]).filter(([r])=>X.likes(r[0]).length>1).map(x=>x[1]);
 const STEPS=[
   {i:'🎮',n:'Warm up',s:()=>GAME[D.g][1],b:'Start the game',f:()=>hooks.tg(GAME[D.g][0])},
-  {i:'🛋️',n:'Settle in',s:()=>'Lamps on, same sofa',b:'Lights down',f:()=>{ if (!X.lit()) { X.lamps(true); send({k:'lamps',on:true}); } if (!scene) setSofa('home',true); go(D.i+1); }},
+  {i:'💡',n:'Settle in',s:()=>'Lamps on',b:'Lights down',f:()=>{ if (!X.lit()) { X.lamps(true); send({k:'lamps',on:true}); } go(D.i+1); },x:()=>scene?[]:[B('Same sofa too? (optional)',sofaCard)]},
   {i:'🎬',n:'The film',s:()=>X.nice(film()[0]),x:()=>[P(film()[3]||''),el('div',{className:'line'},...X.openers(film())),B('Pick another film',()=>{ D.f=pick(D.f); sync(); })]},
   {i:'🍿',n:'Interval',s:()=>'Quiz or popcorn',x:()=>[el('div',{className:'line'},B('Film quiz',()=>tool('Film quiz'),'on'),B('Popcorn fight',()=>{ close(); tool('Popcorn fight'); }))]},
   {i:'🌙',n:'Pillow talk',s:()=>'One slow question',b:'Open a card',f:()=>hooks.talk('pillow')},
-  {i:'😴',n:'Good night',s:()=>'Drift off on the call',b:'Fall asleep together',f:()=>{ D=null; sleepCard(); }}];
+  {i:'😴',n:'Good night',s:()=>'However you like',x:()=>[B('Just say good night',()=>{ D=null; send({k:'dn',off:1}); close(); tool('Good night'); },'main'),B('Fall asleep together (optional)',()=>{ D=null; sleepCard(); })]}];
 const pick=not=>{ const L=sameLike().filter(i=>i!==not); return L.length&&Math.random()<.8?rnd(L):rnd([...X.RECS.keys()].filter(i=>i!==not)); };
 const sync=()=>{ send({k:'dn',i:D.i,f:D.f,g:D.g}); dateCard(); }, go=i=>{ D.i=Math.min(STEPS.length-1,i); sync(); };
 function dateNight(){ if (!need()) return; if (!D) { D={i:0,f:pick(-1),g:Math.random()*GAME.length|0}; send({k:'dn',i:0,f:D.f,g:D.g,n:1}); } dateCard(); }
@@ -100,7 +101,7 @@ hooks.tgClosed = () => { if (D&&D.i===0) setTimeout(()=>{ if (D&&D.i===0&&!$('to
 hooks.ended = () => { if (D&&D.i===2&&(X.trial||X.role==='a')) setTimeout(()=>D&&D.i===2&&go(3),2500); };
 
 const quiet=hooks.quiet; hooks.quiet=()=>{ quiet?.(); sleepOff(true); D=null; };
-const lost=hooks.join; hooks.join=()=>{ lost?.(); setSofa(scene); if (scene) send({k:'sofa',s:scene}); };
+const lost=hooks.join; hooks.join=()=>{ lost?.(); setSofa(scene); };
 const demo=hooks.demo; hooks.demo=(m,later)=>{ demo?.(m,later); };
-hooks.sofa=sofaCard; hooks.sleep=sleepCard; hooks.date=dateNight; hooks.cosyState=()=>({scene,D,Z}); setSofa(X.trial?'':store.get('ts-sofa')||''); if (scene&&X.live) send({k:'sofa',s:scene});
+hooks.sofa=sofaCard; hooks.sleep=sleepCard; hooks.date=dateNight; hooks.cosyState=()=>({scene,D,Z}); 
 }
