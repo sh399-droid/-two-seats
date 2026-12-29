@@ -379,7 +379,7 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 5.1;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 5.2;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -898,7 +898,7 @@ async function titleOf(v){ try { return (await (await fetch('https://www.youtube
 function watch(vid,auto){ if (!auto && $('side').dataset.g==='watch') closeSheet(); change({mode:'yt',vid,playing:true,t:0,base:0}); }
 async function queue(vid){ const id='q:'+vid; put(id,{k:'q',vid,t:'',at:Date.now(),who:myName}); tell('Added to Up next'); const t=await titleOf(vid); if (t&&us[id]&&!us[id].del) put(id,{t}); }
 function playNext(e){ const [n]=list('q'); if (!n) return false; put(n[0],{del:true}); watch(n[1].vid,e===true); return true; }
-function ended(){ const v=want.vid; if (!list('q').length) return; setTimeout(()=>{ if (want.vid===v && !want.playing && want.mode==='yt') playNext(true); }, !live||role==='a' ? 1500 : 6000); }
+function ended(){ hooks.ended?.(); const v=want.vid; if (!list('q').length) return; setTimeout(()=>{ if (want.vid===v && !want.playing && want.mode==='yt') playNext(true); }, !live||role==='a' ? 1500 : 6000); }
 async function pasteIn(){ try { $('ytUrl').value=await navigator.clipboard.readText(); drawPaste(); } catch { toast('Hold the box, then choose Paste'); $('ytUrl').focus(); } }
 const drawPaste = () => $('ytGo').textContent = $('ytUrl').value.trim()?'Watch':'Paste';
 $('ytUrl').oninput = drawPaste;
@@ -938,6 +938,7 @@ function photo(){
   const t=setInterval(()=>{ if (--n) { $('snap').textContent=n; beep(520,.1); return; } clearInterval(t); show('snap',false); snapping=false; beep(880,.2); shoot(); },1000);
 }
 function shoot(){
+  if (hooks.shoot?.()) return;
   const W=640,H=640,c=el('canvas',{width:W*2+60,height:H+120}),g=c.getContext('2d'); g.fillStyle='#fff1f3'; g.fillRect(0,0,c.width,c.height);
   [['them',20,false],['me',W+40,facing==='user']].forEach(([id,x,flip])=>{ const v=$(id),w=v.videoWidth,h=v.videoHeight; g.save(); g.beginPath(); g.rect(x,20,W,H); g.clip(); g.fillStyle='#451022'; g.fillRect(x,20,W,H); if (w) { const k=Math.max(W/w,H/h); g.translate(x+W/2,20+H/2); if (flip) g.scale(-1,1); g.drawImage(v,-w*k/2,-h*k/2,w*k,h*k); } g.restore(); });
   g.fillStyle='#8e1735'; g.font='44px "Playfair Display",Georgia,serif'; g.textAlign='center'; g.fillText(`${theirName} & ${myName}, ${new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}`,c.width/2,H+86,c.width-60);
@@ -1214,11 +1215,11 @@ $('them').parentElement.addEventListener('click',e=>{ if (!live||e.target.closes
 if (room) loadUs(); else drawUs();
 
 /* ---- The Fun tab lives in fun.js and loads only after you are in the room, so the first screen stays quick ---- */
-window.TS = {$,el,show,popup,toast,tell,say,send,beep,put,list,clean,merge,mix,float,change,tabTo,closeSheet,wake:calmSoon,watch,queue,pos,fmt,store,hooks,lamps,lit,inBig,flare,setSaver,path,copyLink,openers,nice,likes,seen,badge,press,label,RECS,uid,EMOJI,isEmoji,facingUser:()=>facing==='user',
+window.TS = {camOn:()=>camOn,$,el,show,popup,toast,tell,say,send,beep,put,list,clean,merge,mix,float,change,tabTo,closeSheet,wake:calmSoon,watch,queue,pos,fmt,store,hooks,lamps,lit,inBig,flare,setSaver,path,copyLink,openers,nice,likes,seen,badge,press,label,RECS,uid,EMOJI,isEmoji,facingUser:()=>facing==='user',
   get us(){return us},get want(){return want},get live(){return live},get trial(){return trial},get role(){return role},get room(){return room},get me(){return myName},get them(){return theirName},get stream(){return stream},get audio(){return audioCtx},get yt(){return ytReady?yt:null},get rtt(){return rtt},get saver(){return saver},get mic(){return micOn},get net(){return net},
   setMic(on){ micOn=on; stream.getAudioTracks().forEach(t=>t.enabled=on); drawToggles(); }};
 let funLoad;
-const loadFun = () => funLoad ||= load('fun.js?v='+VERSION).then(()=>{ load('touch.js?v='+VERSION).catch(()=>{}); }).catch(()=>{ funLoad=null; $('t-fun').replaceChildren(el('p',{className:'hint',textContent:'This did not load. Check your connection.'}),el('button',{textContent:'Try again',onclick:loadFun})); });
+const loadFun = () => funLoad ||= load('fun.js?v='+VERSION).then(()=>{ load('touch.js?v='+VERSION).then(()=>load('cosy.js?v='+VERSION)).catch(()=>{}); }).catch(()=>{ funLoad=null; $('t-fun').replaceChildren(el('p',{className:'hint',textContent:'This did not load. Check your connection.'}),el('button',{textContent:'Try again',onclick:loadFun})); });
 
 /* ---- Keep going after the phone sleeps or the tab is hidden ---- */
 const awake = () => navigator.wakeLock?.request('screen').catch(()=>{});
