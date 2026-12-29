@@ -368,7 +368,7 @@ dialog{position:fixed;z-index:63;inset:auto 0 calc(var(--dock) + 4px);margin:0 a
 {
 /* Calls use the VDO.Ninja SDK by Steve Seguin (MPL-2.0, source: github.com/steveseguin/ninjasdk).
    It finds the other phone, tries a direct call, and uses its relay servers when networks block that. */
-const KIT = 'vdoninja-sdk.min.js', VERSION = 4.2;
+const KIT = 'vdoninja-sdk.min.js', VERSION = 4.3;
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -1195,7 +1195,7 @@ window.TS = {$,el,show,popup,toast,tell,say,send,beep,put,list,clean,merge,mix,f
   get us(){return us},get want(){return want},get live(){return live},get trial(){return trial},get role(){return role},get room(){return room},get me(){return myName},get them(){return theirName},get stream(){return stream},get audio(){return audioCtx},get yt(){return ytReady?yt:null},get rtt(){return rtt},get saver(){return saver},get mic(){return micOn},get net(){return net},
   setMic(on){ micOn=on; stream.getAudioTracks().forEach(t=>t.enabled=on); drawToggles(); }};
 let funLoad;
-const loadFun = () => funLoad ||= load('fun.js?v='+VERSION).catch(()=>{ funLoad=null; $('t-fun').replaceChildren(el('p',{className:'hint',textContent:'This did not load. Check your connection.'}),el('button',{textContent:'Try again',onclick:loadFun})); });
+const loadFun = () => funLoad ||= load('fun.js?v='+VERSION).then(()=>{ load('touch.js?v='+VERSION).catch(()=>{}); }).catch(()=>{ funLoad=null; $('t-fun').replaceChildren(el('p',{className:'hint',textContent:'This did not load. Check your connection.'}),el('button',{textContent:'Try again',onclick:loadFun})); });
 
 /* ---- Keep going after the phone sleeps or the tab is hidden ---- */
 const awake = () => navigator.wakeLock?.request('screen').catch(()=>{});
