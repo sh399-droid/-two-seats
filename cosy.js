@@ -104,4 +104,8 @@ const quiet=hooks.quiet; hooks.quiet=()=>{ quiet?.(); sleepOff(true); D=null; };
 const lost=hooks.join; hooks.join=()=>{ lost?.(); setSofa(scene); };
 const demo=hooks.demo; hooks.demo=(m,later)=>{ demo?.(m,later); };
 hooks.sofa=sofaCard; hooks.sleep=sleepCard; hooks.date=dateNight; hooks.cosyState=()=>({scene,D,Z}); 
+/* The dance club is a bigger file, so it is fetched only when one of you opens it */
+let clubLoad; const club=()=>clubLoad??=X.load('dance.js?v='+X.VERSION).catch(()=>{ clubLoad=null; toast('The club did not load. Check your connection.'); throw 0; });
+hooks.club=()=>{ if (!need()) return; if (!hooks.clubOpen) toast('Opening the club'); club().then(()=>hooks.clubOpen()).catch(()=>{}); };
+hooks.msg.dc=m=>{ if (m.t==='in') { offer(`${X.them} is at the dance club`,'Join',()=>hooks.club()); club().catch(()=>{}); } };
 }
